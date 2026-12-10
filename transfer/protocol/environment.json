@@ -1,0 +1,23 @@
+{
+  "formal_worker_runtime": {
+    "all_python_versions": [
+      "3.10.20"
+    ],
+    "all_platforms": [
+      "Windows-10-10.0.26200-SP0"
+    ]
+  },
+  "offline_acceptance_environment": {
+    "numpy": "2.2.6",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python": "3.10.20",
+    "scipy": "1.15.3"
+  },
+  "companion_replay_environment": {
+    "numpy": "2.2.6",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python": "3.10.20",
+    "scipy": "1.15.3"
+  },
+  "formal_solver_library_versions": "The per-worker process records give Python/platform. They omit NumPy/SciPy versions. Versions in offline acceptance and the companion replay are reported separately."
+}

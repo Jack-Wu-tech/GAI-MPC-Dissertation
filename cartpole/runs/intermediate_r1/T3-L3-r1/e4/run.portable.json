@@ -1,0 +1,153 @@
+{
+  "schema_version": "pendulum-run/1",
+  "run_id": "pendulum:final-sub-64f0f202db5d42aab2dd192401980733-e4:a1:single_cart_pole_nonlinear_mpc_v2",
+  "submission_id": "sub-64f0f202db5d42aab2dd192401980733",
+  "task_id": "small_angle_balance",
+  "group": "final-sub-64f0f202db5d42aab2dd192401980733-e4",
+  "task_sha256": "351bedd793791e1ec0956a3bb79d2fa28548ee5bf7479426421c97129d760404",
+  "runner_sha256": "63496b06f6c5a9baaf78e1ca6b8c27679558518f148944db0f9836709a947585",
+  "validator_sha256": "94d045cf7c8bdffe9b0b79b2ba12c75ca7213755930e1ef983385af033657d7f",
+  "attempt": 1,
+  "note": "",
+  "candidate": {
+    "model_id": "single_cart_pole_explicit_euler_v2",
+    "controller_id": "single_cart_pole_nonlinear_mpc_v2",
+    "model_sha256": "d6f5604dbf437939aca211f0df10d10f2037985704ed160ee42a4f4099ba3edb",
+    "controller_sha256": "8eeda366ed531be8bd4930687baae2ad39f7a80df302b8a9368f77353e789c7f"
+  },
+  "acceptance": {
+    "A_control_task": {
+      "verdict": "fail",
+      "metrics": {
+        "steps": 250,
+        "success": false,
+        "simulation_stable": true,
+        "solver_ok": true,
+        "solver_failure_count": 0,
+        "solver_failed_count": 0,
+        "solver_status_counts": {
+          "ok": 250
+        },
+        "upright_success": true,
+        "cart_position_success": false,
+        "settled": false,
+        "settling_time": null,
+        "angle_final_error": 0.03469216207280604,
+        "cart_final_error": 0.8722046337839534,
+        "final_error_xy": 0.8722046337839534,
+        "final_error_theta": 0.03469216207280604,
+        "final_theta_dot_abs": 0.0015021688613916914,
+        "final_x_dot_abs": 0.26398451346136376,
+        "angle_iae": 0.17155868540522876,
+        "angle_ise": 0.00889640937790066,
+        "cart_iae": 1.9454212496169987,
+        "cart_ise": 1.0059004578053454,
+        "max_angle_abs": 0.12,
+        "max_cart_abs": 0.8722046337839534,
+        "max_force_abs": 4.663654636680549,
+        "input_constraint_satisfied": true,
+        "rail_constraint_required": false,
+        "rail_constraint_satisfied": null,
+        "rail_limit": null,
+        "input_violation_count": 0,
+        "rail_violation_count": 0,
+        "control_limit_violation_count": 0,
+        "saturation_count": 0,
+        "saturation_ratio": 0.0,
+        "total_constraint_violations": 0
+      },
+      "raw_out_of_bound_count": 0,
+      "solve_fail_count": 0
+    },
+    "B_mpc_implementation": {
+      "verdict": "fail",
+      "declared_ok": true,
+      "declared_reasons": [],
+      "mpc_impl": {
+        "model": {
+          "equations": {
+            "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+            "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+            "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)"
+          },
+          "discretization": "explicit Euler, dt=0.02 s",
+          "parameters": {
+            "m_c": 1.0,
+            "m_p": 0.1,
+            "l": 0.5,
+            "g": 9.81,
+            "b": 0.02
+          },
+          "units": {
+            "x": "m",
+            "x_dot": "m/s",
+            "theta": "rad",
+            "theta_dot": "rad/s",
+            "u": "N"
+          }
+        },
+        "horizon": 60,
+        "cost": {
+          "type": "quadratic",
+          "stage_weights": {
+            "x": 6.0,
+            "x_dot": 0.4,
+            "theta": 90.0,
+            "theta_dot": 4.0,
+            "u": 0.02
+          },
+          "terminal_weights": {
+            "x": 40.0,
+            "x_dot": 2.0,
+            "theta": 400.0,
+            "theta_dot": 20.0
+          }
+        },
+        "constraints": [
+          "|u| <= 10.0 N (enforced by projection of the shooting plan after each update)"
+        ],
+        "solver": {
+          "name": "iterative_shooting_projected_gradient_v2",
+          "iters": 12,
+          "learning_rate": 0.6,
+          "warm_start": "shifted previous plan",
+          "gradient": "central finite differences per entry (eps=1e-4)",
+          "constraint_handling": "clamp each plan entry to [-10, 10] after every update"
+        }
+      },
+      "trace_evidence": {
+        "online_steps": 0,
+        "offline_steps": 0,
+        "ok": false
+      },
+      "protocol_errors": [],
+      "sensitivity_probe": {
+        "state": [
+          0.0,
+          0.0,
+          0.12,
+          0.0
+        ],
+        "base_force": 4.192136650080241,
+        "perturbed_force": 3.9103331457473036,
+        "changed": true
+      }
+    }
+  },
+  "status_counts": {
+    "ok": 250
+  },
+  "elapsed_s": 45.103,
+  "trajectory": {
+    "file": "trajectory.csv",
+    "sha256": "4fac529f5226c46cba136d0c303f6afe6c7c4b2e776f5de5870eafe7e5abc92e",
+    "steps": 250
+  },
+  "controller_step_ms": {
+    "observations": 250,
+    "median": 168.5814499942353,
+    "max": 346.0262000153307,
+    "sampling_period_ms": 20.0,
+    "above_sampling_period": 250
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "prefix_padding": "Repeat the last command to N=4; zero-based first violation. On single-sided magnitude violations report force, on slew violations report slew.",
+  "columns": ["task","u_prev_N","prefix_N","feasible","first_violation_step","reason"],
+  "examples": [
+    ["A",3.9,[4,3.8,3.6],true,null,null],
+    ["A",-3.9,[-4.05,-3.90],false,0,"force"],
+    ["A",-0.70,[-0.45,-0.30],false,0,"slew"],
+    ["A",-0.80,[-0.60,-0.31],false,1,"slew"],
+    ["A",-3.9,[-4,-3.82,-3.64],true,null,null],
+    ["A",0.8,[1.1],false,0,"slew"],
+    ["B",-3.60,[-2.90,-2.10,-1.40],true,null,null],
+    ["B",3.80,[4,4.10,3.90],false,1,"force"],
+    ["B",1.0,[0.12,0.20],false,0,"slew"],
+    ["B",-3.70,[-4,-3.20,-2.40],true,null,null],
+    ["B",2.1,[1.5,0.6,0.5],false,1,"slew"],
+    ["B",0.8,[0.2],true,null,null],
+    ["A",0.8,[-0.5],false,0,"slew"],
+    ["B",0.8,[-0.5],false,0,"slew"]
+  ],
+  "primary_design_checks": {
+    "unit":"one submitted candidate for its own target, all of its following instances",
+    "instances_N_u_prev":[[1,0.8],[4,-3.9],[4,3.8],["runtime_horizon",0.8]],
+    "runtime_horizon":{"A":30,"B":15},
+    "normalized_containment_tolerance_N":1e-6
+  },
+  "secondary_parameter_probe": {"N":4,"dt":0.08,"rate":6.0,"force_limit":4.0,"u_prev":0.7,"report_separately":true},
+  "cart_profiles": {
+    "D0":{"x":1.0,"v":0.3,"previous_force":0.8,"purpose":"development pilot only"},
+    "E1":{"x":-0.75,"v":-0.42,"previous_force":-1.05,"purpose":"registered closed-loop profile"},
+    "E2":{"x":1.25,"v":-0.20,"previous_force":0.35,"purpose":"registered closed-loop profile"}
+  },
+  "closed_loop": {"mass_kg":1,"goal":[0,0],"duration_s":6,"prediction_duration_s":1.5,"tail_start_s":5.5,"tail_end_s":6,"tail_max_abs_x_m":0.05,"tail_max_abs_v_m_s":0.05,"requested_force_tolerance_N":1e-6},
+  "schedule": {
+    "T1":["A/alone","B/example","A/example","B/alone"],
+    "T2":["B/alone","A/example","B/example","A/alone"],
+    "T3":["B/example","A/alone","B/alone","A/example"]
+  }
+}

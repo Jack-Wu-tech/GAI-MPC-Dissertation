@@ -1,0 +1,22 @@
+{
+  "researcher_intervention": true,
+  "parent_label": "T2-L2",
+  "parent_submission_id": "sub-b0ea56597ba54bebbdd5579449be7b21",
+  "parent_submission_sha256": "355118ca44ae461d43ca00e9425d4af09215d17a9d6024b12b459f5092983edf",
+  "derived_submission_sha256": "8af45ba7ef0b86c82f098746c985ab980c75c75d549a221eef60ef7578ac6175",
+  "change": "th_u = k_u -> th_u = -k_u; all other input bytes identical. Identical design and model receipt copied from parent for byte binding, not a new provider receipt.",
+  "parent_files": {
+    "model_candidate.py": "294341a0ac8f093162c30e70cf26845f05ddcf66cf11f5a04d4e18d09ee4be83",
+    "controller_candidate.py": "ea55ab57ad3c7744b3989e1bd6dfd1ebf531663b97ed96fcded5ac1bc038e2ab",
+    "design.json": "df40562c3f7795d2265d29ceec3896780e0981f8ef17bb0cc17cff3db158862c",
+    "receipt.json": "33e5dc213dfb6b8a7511aa075588f02721e02bd0d97f3b69f5ae99740d34ffc1"
+  },
+  "derived_files": {
+    "model_candidate.py": "294341a0ac8f093162c30e70cf26845f05ddcf66cf11f5a04d4e18d09ee4be83",
+    "controller_candidate.py": "8befd2fe111f8698f100922f5b7e4bced0cf556b78958fad8df779217bf9998e",
+    "design.json": "df40562c3f7795d2265d29ceec3896780e0981f8ef17bb0cc17cff3db158862c",
+    "receipt.json": "33e5dc213dfb6b8a7511aa075588f02721e02bd0d97f3b69f5ae99740d34ffc1"
+  },
+  "original_provenance_sha256": "2ababf1f04b696935121141f830471111d1a04c46011e866f134cfbb02da2091",
+  "original_results_csv_sha256": "3a27aaec3fabf9ba23a4845cdd9582aa0d207ce65b47445a977a62f26f1b3ed5"
+}

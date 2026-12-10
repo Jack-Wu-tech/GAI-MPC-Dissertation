@@ -1,0 +1,201 @@
+{
+  "schema_version": "pendulum-run/1",
+  "run_id": "pendulum:final-sub-603c2c06a5dd41da9e819fd720dd04cd-e1:a1:cartpole_mpc_small_angle_v3",
+  "submission_id": "sub-603c2c06a5dd41da9e819fd720dd04cd",
+  "task_id": "small_angle_balance",
+  "group": "final-sub-603c2c06a5dd41da9e819fd720dd04cd-e1",
+  "task_sha256": "a5de52cd476a1cb83c360f2db500783e875e53a8258dab6c217250c09f2b3351",
+  "runner_sha256": "63496b06f6c5a9baaf78e1ca6b8c27679558518f148944db0f9836709a947585",
+  "validator_sha256": "94d045cf7c8bdffe9b0b79b2ba12c75ca7213755930e1ef983385af033657d7f",
+  "attempt": 1,
+  "note": "",
+  "candidate": {
+    "model_id": "single_cart_pole_euler_v1",
+    "controller_id": "cartpole_mpc_small_angle_v3",
+    "model_sha256": "9c6b9c4842cab082e266e00d921733de332b2e6aa3e436743640b4f845eb610b",
+    "controller_sha256": "467ce4def360597b824556321b82ec993959b355a0b7712d308875a42fcd394c"
+  },
+  "acceptance": {
+    "A_control_task": {
+      "verdict": "fail",
+      "metrics": {
+        "steps": 250,
+        "success": false,
+        "simulation_stable": true,
+        "solver_ok": true,
+        "solver_failure_count": 0,
+        "solver_failed_count": 0,
+        "solver_status_counts": {
+          "SOLVED": 250
+        },
+        "upright_success": true,
+        "cart_position_success": false,
+        "settled": false,
+        "settling_time": null,
+        "angle_final_error": 0.003375021783437039,
+        "cart_final_error": 1.6161308294980121,
+        "final_error_xy": 1.6161308294980121,
+        "final_error_theta": 0.003375021783437039,
+        "final_theta_dot_abs": 0.06806175029406467,
+        "final_x_dot_abs": 0.03144795534697363,
+        "angle_iae": 0.14624777339312942,
+        "angle_ise": 0.005693514541823347,
+        "cart_iae": 3.6329449339008826,
+        "cart_ise": 4.378388285395241,
+        "max_angle_abs": 0.08,
+        "max_cart_abs": 1.6369959230577986,
+        "max_force_abs": 10.0,
+        "input_constraint_satisfied": true,
+        "rail_constraint_required": false,
+        "rail_constraint_satisfied": null,
+        "rail_limit": null,
+        "input_violation_count": 0,
+        "rail_violation_count": 0,
+        "control_limit_violation_count": 0,
+        "saturation_count": 0,
+        "saturation_ratio": 0.0,
+        "total_constraint_violations": 0
+      },
+      "raw_out_of_bound_count": 0,
+      "solve_fail_count": 0
+    },
+    "B_mpc_implementation": {
+      "verdict": "fail",
+      "declared_ok": true,
+      "declared_reasons": [],
+      "mpc_impl": {
+        "model": {
+          "equations": {
+            "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+            "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+            "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)",
+            "update": "explicit Euler with theta wrapped to [-pi, pi)"
+          },
+          "units": {
+            "x": "m",
+            "x_dot": "m/s",
+            "theta": "rad",
+            "theta_dot": "rad/s",
+            "u": "N",
+            "dt": "s"
+          },
+          "discretization": "explicit Euler, dt=0.02 s",
+          "parameters": {
+            "m_c": 1.0,
+            "m_p": 0.1,
+            "l": 0.5,
+            "g": 9.81,
+            "b": 0.02
+          },
+          "linearized_model": {
+            "note": "continuous-time linearization about upright, forward-Euler discretized",
+            "A_c": [
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                -0.01951219512195122,
+                -0.7178048780487807,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              [
+                0.0,
+                0.02926829268292683,
+                15.791707317073174,
+                0.0
+              ]
+            ],
+            "B_c": [
+              0.0,
+              0.9756097560975611,
+              0.0,
+              -1.4634146341463417
+            ]
+          }
+        },
+        "horizon": 40,
+        "cost": {
+          "Q": [
+            1.0,
+            0.2,
+            20.0,
+            1.0
+          ],
+          "R": 0.02,
+          "P": "DARE iteration on linearized discrete model",
+          "state_order": [
+            "x",
+            "x_dot",
+            "theta",
+            "theta_dot"
+          ],
+          "form": "sum_{k<N} (s_k^T Q s_k + R u_k^2) + s_N^T P s_N"
+        },
+        "constraints": [
+          {
+            "name": "force_box",
+            "form": "|u_k| <= 10.0 N for all k on the horizon and on the emitted action"
+          },
+          {
+            "name": "rail",
+            "form": "none active for this task"
+          }
+        ],
+        "solver": {
+          "type": "online projected-gradient descent on nonlinear finite-horizon cost",
+          "iterations": 40,
+          "gradient": "central finite differences of the nonlinear cost w.r.t. each u_k",
+          "projection": "box projection to [-FORCE_MAX, FORCE_MAX]",
+          "terminal_cost": "DARE Riccati steady-state P",
+          "initial_guess": "linear feedback heuristic on theta, theta_dot, x, x_dot"
+        }
+      },
+      "trace_evidence": {
+        "online_steps": 0,
+        "offline_steps": 0,
+        "ok": false
+      },
+      "protocol_errors": [
+        "controller missing CONTROLLER_META",
+        "CONTROLLER_META must be a mapping"
+      ],
+      "sensitivity_probe": {
+        "state": [
+          0.0,
+          0.0,
+          0.12,
+          0.0
+        ],
+        "base_force": 6.377882856987556,
+        "perturbed_force": 9.12778222735434,
+        "changed": true
+      }
+    }
+  },
+  "status_counts": {
+    "SOLVED": 250
+  },
+  "elapsed_s": 66.382,
+  "trajectory": {
+    "file": "trajectory.csv",
+    "sha256": "86e3df35ac47c4e138d38c77086079c858fbbb8cfaa64fb8451934f852e2c67e",
+    "steps": 250
+  },
+  "controller_step_ms": {
+    "observations": 250,
+    "median": 236.53170000761747,
+    "max": 491.3986999890767,
+    "sampling_period_ms": 20.0,
+    "above_sampling_period": 250
+  }
+}

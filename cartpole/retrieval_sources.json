@@ -1,0 +1,56 @@
+[
+  {
+    "query": "inverted pendulum mpc horizon",
+    "file": "inverted_pendulum_mpc.md",
+    "lines": "35-37",
+    "section": "Inverted Pendulum MPC Notes / Current MPC Expert Backend Contract"
+  },
+  {
+    "query": "inverted pendulum mpc horizon",
+    "file": "benchmark_controller_registry.md",
+    "lines": "26-30",
+    "section": "Benchmark Controller Registry / inverted_pendulum"
+  },
+  {
+    "query": "inverted pendulum mpc horizon",
+    "file": "inverted_pendulum_mpc.md",
+    "lines": "88-91",
+    "section": "Inverted Pendulum MPC Notes / Case-Specific Metric Mapping"
+  },
+  {
+    "query": "cart pole force limit",
+    "file": "inverted_pendulum_case_patterns.md",
+    "lines": "79-83",
+    "section": "Inverted Pendulum Case Patterns / cart_offset_recovery"
+  },
+  {
+    "query": "cart pole force limit",
+    "file": "inverted_pendulum_case_patterns.md",
+    "lines": "101-105",
+    "section": "Inverted Pendulum Case Patterns / rail_limit_recovery"
+  },
+  {
+    "query": "cart pole force limit",
+    "file": "inverted_pendulum_case_patterns.md",
+    "lines": "38-42",
+    "section": "Inverted Pendulum Case Patterns / small_angle_balance"
+  },
+  {
+    "query": "controller fallback binding",
+    "file": "benchmark_controller_registry.md",
+    "lines": "54-56",
+    "section": "Benchmark Controller Registry / Failure Semantics"
+  },
+  {
+    "query": "controller fallback binding",
+    "file": "inverted_pendulum_failure_diagnosis.md",
+    "lines": "14-15",
+    "section": "Inverted Pendulum Failure Diagnosis / Controller Binding First"
+  },
+  {
+    "query": "controller fallback binding",
+    "file": "inverted_pendulum_mpc.md",
+    "lines": "95-97",
+    "section": "Inverted Pendulum MPC Notes / Diagnostic Interpretation"
+  }
+]

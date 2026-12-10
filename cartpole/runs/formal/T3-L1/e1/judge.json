@@ -1,0 +1,23 @@
+{
+  "run_id": "pendulum:final-sub-28538c92d97e46b2980094ebaceb6bf8-e1:a1:cart_pole_mpc_lin_terminal_v1",
+  "submission_id": "sub-28538c92d97e46b2980094ebaceb6bf8",
+  "A": "fail",
+  "B": "fail",
+  "success": false,
+  "settled": false,
+  "angle_final_error": 0.00045769890694502053,
+  "cart_final_error": 0.7569755408016088,
+  "max_force_abs": 9.500000000000002,
+  "raw_out_of_bound_count": 0,
+  "sensitivity": {
+    "state": [
+      0.0,
+      0.0,
+      0.12,
+      0.0
+    ],
+    "base_force": 9.700000000000001,
+    "perturbed_force": 9.700000000000001,
+    "changed": false
+  }
+}

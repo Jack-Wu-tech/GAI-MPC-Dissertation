@@ -1,0 +1,27 @@
+{
+  "model": {
+    "id": "single_cart_pole_euler_v1",
+    "equations": {
+      "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+      "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+      "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)"
+    },
+    "discretization": "explicit euler, dt=0.02",
+    "parameters": {"m_c": 1.0, "m_p": 0.1, "l": 0.5, "g": 9.81, "b": 0.02}
+  },
+  "horizon_N": 25,
+  "cost": {
+    "Q": [2.0, 0.5, 40.0, 2.0],
+    "R": 0.02,
+    "P": [10.0, 1.0, 60.0, 3.0],
+    "form": "sum_k (state-goal)^T Q (state-goal) + R u^2, plus terminal P"
+  },
+  "constraints": ["|u| <= 10 N", "state rollout uses explicit Euler on full nonlinear model"],
+  "solver": {
+    "kind": "grid + golden-section scalar minimization over first-step force",
+    "tail_policy": "zero force over remaining horizon (open-loop cost estimate)",
+    "iterations_per_step": "approximately 72",
+    "on_line": true
+  },
+  "rationale": "Small initial angle; full nonlinear explicit-Euler model with one-step lookahead over horizon 25, coarse grid then golden-section refinement on the first action. Keeps requested force within the hard envelope and exposes a cost-scaling sensitivity probe."
+}

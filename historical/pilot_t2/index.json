@@ -1,0 +1,79 @@
+{
+  "source": "three_layer/T2",
+  "rows": [
+    {
+      "stage": "L1",
+      "run_sha256": "a2dbb305a2dbf026ec841bbaf105c0c463571880f574d9e8a2f1ab966af7a13f",
+      "trajectory.csv": "16107e176a6d7f5b981a669801aaab0fe110ed7cb76524be7dd7a841e65edf4c",
+      "judge.json": "9c28f0ed58704aff466b8662ee4578bde7e501f9aad10ab589a4730f51198771"
+    },
+    {
+      "stage": "L2",
+      "run_sha256": "67f4a191cc6cac0a85b3d5b5792f8b6f899b9518a1455f502340ac333c158b56",
+      "trajectory.csv": "40d3c8f45ce8c0619933a7a43c4869e4aa5c3297f63a4dc2e330337c517216bb",
+      "judge.json": "e49198548ab5af8e626b28bc2c1ecb3e5d763a4a7be7a0a6677a4dc4f81341e4"
+    },
+    {
+      "stage": "L3r1",
+      "run_sha256": "b0085aa8802523cb5abbe1a7df12f355efad68d97d3ddcfbee337c8d4ff1e2d3",
+      "trajectory.csv": "479ac9f14a235f7305e36bfe90fbe67ba848d032e67da410b960cfe114e2614c",
+      "judge.json": "f7fe10673b84ad4bac0bbd1600db492e71161181acacad2f1c523c785185c520"
+    },
+    {
+      "stage": "L3r2",
+      "run_sha256": "8d28d2abdbc411501192db83b36f6953faf808f9b1606473e91cb37db0849603",
+      "trajectory.csv": "cf312f920f90d49390d7952413ce38b7178da32817a030ad8f8a705051fc9637",
+      "judge.json": "92c3b2ddfc80ea13ed34642a3d5d666d1b704c703fb7b59cef4b76690fed9059"
+    }
+  ],
+  "cost_basis": {
+    "source": "docs/DSH_MPC_Paper_Methods_Draft.md",
+    "source_sha256": "5ec4cce746b350844290dd5d79eb146b49e4c98f51b54c478b6aca1316f2704e",
+    "section": "助手消息用量、会话跨度与控制器计时",
+    "scope": "Published working-table transcription. Inputs include cached reads and writes. Elapsed times span session creation to last recorded event.",
+    "columns": [
+      "stage",
+      "usage_records",
+      "input_including_cache",
+      "output",
+      "session_span_s"
+    ],
+    "rows": [
+      [
+        "L1",
+        12,
+        520318,
+        60017,
+        344.099
+      ],
+      [
+        "L2",
+        24,
+        934226,
+        54405,
+        404.03
+      ],
+      [
+        "L3r1_additional",
+        28,
+        1683322,
+        66254,
+        412.109
+      ],
+      [
+        "L2_plus_r1",
+        52,
+        2617548,
+        120659,
+        816.139
+      ],
+      [
+        "L3r2_additional",
+        24,
+        1759438,
+        78272,
+        587.767
+      ]
+    ]
+  }
+}

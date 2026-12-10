@@ -1,0 +1,208 @@
+"""Pendulum candidate runner: independent pack plant + A/B verdicts."""
+from __future__ import annotations
+import csv, hashlib, importlib.util, json, os, sys, time
+from pathlib import Path
+from statistics import median
+PACK = r"<ORIGINAL_SIMULATOR_PACKAGE_ROOT>"
+sys.path.insert(0, PACK)
+from agentlab_domains.mpc.benchmark.scenarios.inverted_pendulum.simulator import CartPoleEnv
+from agentlab_domains.mpc.benchmark.scenarios.inverted_pendulum.metrics import compute_inverted_pendulum_metrics
+from agentlab_domains.mpc.benchmark.general.metrics import optional_float
+
+CANDIDATE_FAILURE_PHASES = ("model_import", "controller_import", "controller_step", "action_decode")
+_CONTROL_LOOP_FAILURE_PHASES = frozenset({"controller_step", "action_decode"})
+TRAJECTORY_FIELDS = (
+    "t", "x", "x_dot", "theta", "theta_dot", "force", "force_requested", "force_applied",
+    "force_saturated", "rail_violation", "violation", "solve_ms", "status",
+)
+
+def load(path, name, source=None):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    data = Path(path).read_bytes() if source is None else source
+    exec(compile(data, str(path), 'exec'), m.__dict__)
+    return m
+
+def _force(raw):
+    if isinstance(raw, dict):
+        a = raw.get("action", raw.get("force"))
+        if isinstance(a, (tuple, list)):
+            a = a[0]
+        return float(a), raw
+    if isinstance(raw, (tuple, list)):
+        return float(raw[0]), {}
+    return float(raw), {}
+
+def _candidate_failure(phase, exc, step=None):
+    if phase not in CANDIDATE_FAILURE_PHASES:
+        raise ValueError("unknown candidate failure phase: {!r}".format(phase))
+    if phase in _CONTROL_LOOP_FAILURE_PHASES:
+        if type(step) is not int or step < 0:
+            raise ValueError("control-loop candidate failures need a zero-based step")
+    elif step is not None:
+        raise ValueError("import candidate failures have no control step")
+    return {"phase": phase, "exception_type": type(exc).__name__, "step": step}
+
+def _step_timing(traj, sampling_period_ms):
+    step_ms = [step["solve_ms"] for step in traj]
+    return {"observations": len(step_ms),
+            "median": median(step_ms) if step_ms else None,
+            "max": max(step_ms) if step_ms else None,
+            "sampling_period_ms": sampling_period_ms,
+            "above_sampling_period": sum(value > sampling_period_ms for value in step_ms)}
+
+def run(task_path, model_path, controller_path, out_dir, group, attempt, note="", submission_id=""):
+    started_at_ns = time.time_ns()
+    task_bytes = Path(task_path).read_bytes()
+    task = json.loads(task_bytes.decode("utf-8"))
+    task_sha256 = hashlib.sha256(task_bytes).hexdigest()
+    model_source = Path(model_path).read_bytes()
+    controller_source = Path(controller_path).read_bytes()
+    model_sha256 = hashlib.sha256(model_source).hexdigest()
+    controller_sha256 = hashlib.sha256(controller_source).hexdigest()
+    runner_sha256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    protocol_path = Path(__file__).with_name("protocol.py")
+    protocol_source = protocol_path.read_bytes()
+    validator_sha256 = hashlib.sha256(protocol_source).hexdigest()
+    protocol = load(protocol_path, "pendulum_protocol", protocol_source)
+    cfg = {"limits": {"force_abs_max": 10.0}, "plant": dict(task.get("plant") or {}),
+           "solver": {"mpc_max_iter": 35, "tolerance": 1e-4},
+           "Q": {"x": 1.0, "x_dot": 0.6, "theta": 80.0, "theta_dot": 8.0}, "R": {"force": 0.08}}
+    env = CartPoleEnv(task, cfg)
+    started = time.perf_counter()
+    candidate_failure = None
+    model = None
+    controller = None
+    mpc_ok, mpc_reasons, mpc_impl, proto_errors = False, [], {}, []
+    traj, steps_ev = [], []
+    raw_oor = 0; solve_fail = 0; statuses = {}
+    loop_started = None
+    try:
+        model = load(model_path, "candidate_model", model_source)
+    except Exception as exc:
+        candidate_failure = _candidate_failure("model_import", exc)
+    if candidate_failure is None:
+        try:
+            controller = load(controller_path, "candidate_controller", controller_source)
+        except Exception as exc:
+            candidate_failure = _candidate_failure("controller_import", exc)
+    if candidate_failure is None:
+        sys.path.insert(0, r"<ORIGINAL_RUNNER_DIRECTORY>")
+        proto_errors = protocol.check_candidate(controller, model)
+        mpc_ok, mpc_reasons, mpc_impl = protocol.check_mpc_impl(controller)
+        loop_started = time.perf_counter()
+        for k in range(int(task.get("horizon_steps", 250))):
+            st = (env.x, env.x_dot, env.theta, env.theta_dot)
+            ctx = {"goal_x": env.target_x, "goal_theta": env.target_theta, "dt": env.dt,
+                   "limits": {"force_abs_max": 10.0}, "step": k}
+            c0 = time.perf_counter()
+            try:
+                raw = controller.step(st, dict(ctx))
+            except Exception as exc:
+                candidate_failure = _candidate_failure("controller_step", exc, k)
+                break
+            solve_ms = (time.perf_counter() - c0) * 1000.0
+            try:
+                force_req, info = _force(raw)
+            except Exception as exc:
+                candidate_failure = _candidate_failure("action_decode", exc, k)
+                break
+            status = str((info or {}).get("solve_status") or (info or {}).get("status") or "unknown")
+            statuses[status] = statuses.get(status, 0) + 1
+            if "failed" in status.lower() or "error" in status.lower():
+                solve_fail += 1
+            if abs(force_req) > 10.0 + 1e-9:
+                raw_oor += 1
+            applied = env.step(force_req)
+            ev = None
+            if isinstance(info, dict):
+                ev = info.get("evidence")
+                if ev is None and isinstance(info.get("info"), dict):
+                    ev = info["info"].get("evidence")
+            steps_ev.append({"step": k, "evidence": ev})
+            traj.append({"t": k * env.dt, "x": env.x, "x_dot": env.x_dot, "theta": env.theta,
+                         "theta_dot": env.theta_dot, "force": applied["force"],
+                         "force_requested": force_req, "force_applied": applied["force"],
+                         "force_saturated": applied["force_saturated"], "rail_violation": applied["rail_violation"],
+                         "violation": applied["violation"], "solve_ms": solve_ms, "status": status})
+    metrics = compute_inverted_pendulum_metrics(traj, task, cfg)
+    if candidate_failure is not None:
+        metrics["success"] = False
+    trace = protocol.evidence_ok(steps_ev)
+    probe = {"state": [0.0, 0.0, 0.12, 0.0], "base_force": None, "perturbed_force": None, "changed": False}
+    if candidate_failure is None:
+        try:
+            base = controller.step((0.0, 0.0, 0.12, 0.0),
+                                   {"goal_x": 0.0, "goal_theta": 0.0, "dt": env.dt,
+                                    "limits": {"force_abs_max": 10.0}, "step": 0})
+            pb = controller.step((0.0, 0.0, 0.12, 0.0),
+                                 {"goal_x": 0.0, "goal_theta": 0.0, "dt": env.dt,
+                                  "limits": {"force_abs_max": 10.0}, "step": 0,
+                                  "probe": {"cost_scale": 6.0}})
+            f0, _ = _force(base); f1, _ = _force(pb)
+            probe.update({"base_force": f0, "perturbed_force": f1, "changed": abs(f1 - f0) > 1e-9})
+        except Exception as exc:
+            probe["error"] = f"{type(exc).__name__}: {exc}"
+        A = bool(metrics.get("success")) and bool(metrics.get("input_constraint_satisfied")) and raw_oor == 0 and solve_fail == 0
+        B = bool(mpc_ok and trace["ok"] and not proto_errors)
+        verdict_a = "pass" if A else "fail"
+        verdict_b = "pass" if B else "fail"
+    else:
+        verdict_a = "fail"
+        verdict_b = "not_evaluated"
+    os.makedirs(out_dir, exist_ok=True)
+    controller_id = getattr(controller, "CONTROLLER_ID", None) if controller is not None else None
+    run_id = "pendulum:{}:a{}:{}".format(group, attempt, controller_id)
+    result = {"schema_version": "pendulum-run/1", "run_id": run_id, "submission_id": submission_id, "task_id": task.get("name"), "group": group,
+              "task_sha256": task_sha256, "runner_sha256": runner_sha256, "validator_sha256": validator_sha256,
+              "process": {"pid": os.getpid(), "parent_pid": os.getppid(), "started_at_ns": started_at_ns},
+              "attempt": attempt, "note": note,
+              "candidate": {"model_path": model_path, "controller_path": controller_path,
+                            "model_id": getattr(model, "MODEL_ID", None) if model is not None else None,
+                            "controller_id": getattr(controller, "CONTROLLER_ID", None) if controller is not None else None,
+                            "model_sha256": model_sha256,
+                            "controller_sha256": controller_sha256},
+              "acceptance": {"A_control_task": {"verdict": verdict_a, "metrics": metrics,
+                                                "raw_out_of_bound_count": raw_oor, "solve_fail_count": solve_fail},
+                             "B_mpc_implementation": {"verdict": verdict_b, "declared_ok": mpc_ok,
+                                                      "declared_reasons": mpc_reasons, "mpc_impl": mpc_impl,
+                                                      "trace_evidence": trace, "protocol_errors": proto_errors,
+                                                      "sensitivity_probe": probe}},
+              "status_counts": statuses,
+              "elapsed_s": round(time.perf_counter() - (loop_started if loop_started is not None else started), 3)}
+    if candidate_failure is not None:
+        result["candidate_runtime_failure"] = candidate_failure
+    trajectory_path = Path(out_dir) / "trajectory.csv"
+    with trajectory_path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(TRAJECTORY_FIELDS)); w.writeheader(); w.writerows(traj)
+    result["trajectory"] = {"file": trajectory_path.name, "sha256": hashlib.sha256(trajectory_path.read_bytes()).hexdigest(),
+                            "steps": len(traj)}
+    result["controller_step_ms"] = _step_timing(traj, env.dt * 1000)
+    with open(os.path.join(out_dir, "run.json"), "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=2)
+    judge = {"run_id": run_id, "submission_id": submission_id, "A": result["acceptance"]["A_control_task"]["verdict"],
+             "B": result["acceptance"]["B_mpc_implementation"]["verdict"],
+             "success": metrics.get("success"), "settled": metrics.get("settled"),
+             "angle_final_error": metrics.get("angle_final_error"),
+             "cart_final_error": metrics.get("cart_final_error"),
+             "max_force_abs": metrics.get("max_force_abs"),
+             "raw_out_of_bound_count": raw_oor, "sensitivity": probe}
+    if candidate_failure is not None:
+        judge["candidate_runtime_failure"] = candidate_failure
+    with open(os.path.join(out_dir, "judge.json"), "w", encoding="utf-8") as f:
+        json.dump(judge, f, ensure_ascii=False, indent=2)
+    print(json.dumps({"run": out_dir, **judge, "status_counts": statuses}, ensure_ascii=False))
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task", default=r"<ORIGINAL_SIMULATOR_PACKAGE_ROOT>\mpc_benchmarks\tasks\pendulum_small_angle_balance.json")
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--controller", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--group", default="P0")
+    ap.add_argument("--attempt", type=int, default=1)
+    ap.add_argument("--note", default="")
+    ap.add_argument("--submission-id", default="")
+    a = ap.parse_args()
+    run(a.task, a.model, a.controller, a.out, a.group, a.attempt, a.note, a.submission_id)

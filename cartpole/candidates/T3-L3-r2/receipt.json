@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_explicit_euler_v3",
+  "controller_id": "single_cart_pole_nonlinear_mpc_v3",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "v3 revision addressing the parent's development failure. Main changes: (1) replaced O(N^2) finite-difference shooting with an analytic-adjoint (costate) iterative-shooting solver, O(N) per iteration; (2) fixed the sensitivity-probe path so it no longer re-solves and mutates the warm-start plan and so its before/after costs are for the same plan, with proper reporting under info.sensitivity_probe; (3) tightened theta/theta_dot and terminal weights and lengthened horizon to N=80 (1.6 s) to push the state well inside the final-50-step settled window; (4) force kept inside |u|<=10 N by projection at every gradient update and again on the returned action. info.evidence includes iterations (>0) and predicted_cost each step. Per the uniform positive-scaling invariance of quadratic costs, a probe with ctx.probe.cost_scale > 0 may leave the first action unchanged; this is recorded explicitly in info.sensitivity_probe. No simulation was executed; no test results are claimed."
+}

@@ -1,0 +1,154 @@
+{
+  "straight": [
+    {
+      "group": "G1",
+      "material": "manual",
+      "feedback_policy": "hidden",
+      "source": "evidence/gate2/G1_record.json",
+      "source_sha256": "2d526e998dad7fff996ec7160cccb52c739186051879319ae49a43d50cd441cf",
+      "controller_sha256": "75172d72cc675e0eaf482679be217fc7d9100a1a99bb98c44f3bb0f8c982762e",
+      "run_id": "straight:G1:a1:g1_straight_receding_pursuit_v1",
+      "steps": 67,
+      "final_error_xy_m": 0.19015594745020847,
+      "violations": "0/67",
+      "final_delivery": {
+        "verdict": "final:pass",
+        "submissions_used": 1,
+        "simulations_used": 1
+      },
+      "trajectory": "historical/mobile/straight/G1/trajectory.csv",
+      "trajectory_sha256": "9a185329a79bc725430c1402b2456bc3e620d33a95864b61171b0259b12898c2"
+    },
+    {
+      "group": "G2",
+      "material": "manual",
+      "feedback_policy": "dev_visible",
+      "source": "evidence/gate2/G2_record.json",
+      "source_sha256": "5ad6880c86d9c73e92be6eba07be8a27bb8dfcd849ea9433ac6260ef357dd447",
+      "controller_sha256": "ac825c200472ea3ada7e100a5626751ee16c84aca1e0828ff57e21c87f41e509",
+      "run_id": "straight:G2:a1:g2_mpc_grid_dt01",
+      "steps": 100,
+      "final_error_xy_m": 0.2154041827680446,
+      "violations": "0/100",
+      "final_delivery": {
+        "verdict": "final:pass",
+        "submissions_used": 1,
+        "simulations_used": 1
+      },
+      "trajectory": "historical/mobile/straight/G2/trajectory.csv",
+      "trajectory_sha256": "2df7f80c9cfcdf45a54bc6927e6ee2574baf5bc8ef85a8dd3c4e6dc36beb32d1"
+    },
+    {
+      "group": "G3",
+      "material": "retrieval",
+      "feedback_policy": "hidden",
+      "source": "evidence/gate2/G3_record.json",
+      "source_sha256": "c531cbca54a6aa148d0a7bf8249fe43f767bbe206c5e1c5ce92437e63e912f3e",
+      "controller_sha256": "317afb21fc72008732159b57fce4694584b21afa1fd15e6c937603240d574bd8",
+      "run_id": "straight:G3:a1:g3_straight_shooting_mpc_v1",
+      "steps": 56,
+      "final_error_xy_m": 0.1921186416244124,
+      "violations": "0/56",
+      "final_delivery": {
+        "verdict": "final:pass",
+        "submissions_used": 1,
+        "simulations_used": 1
+      },
+      "trajectory": "historical/mobile/straight/G3/trajectory.csv",
+      "trajectory_sha256": "6cc30b0880bbea1b5fee5afce07248e16a546ec75596f13fbfaf1ace43293f75"
+    },
+    {
+      "group": "G4",
+      "material": "retrieval",
+      "feedback_policy": "dev_visible",
+      "source": "evidence/gate2/G4_record.json",
+      "source_sha256": "5980c62cc42794c23fabe7452a8fdfd12bb9b889f65c7187e25e3c39df3c1d1b",
+      "controller_sha256": "479c8a96196d4fdfd2859b03bc8ae56b168207123ddd4a9b0f675c06670f2d5a",
+      "run_id": "straight:G4:a1:g4_straight_rh_goal_v1",
+      "steps": 58,
+      "final_error_xy_m": 0.1802080040743033,
+      "violations": "0/58",
+      "final_delivery": {
+        "verdict": "stage4_sim:pass",
+        "submissions_used": 1,
+        "simulations_used": 1
+      },
+      "trajectory": "historical/mobile/straight/G4/trajectory.csv",
+      "trajectory_sha256": "ce34c04c6038391538870e4273d0b4720a0a77a8d176031dc738d6f4eab1817f"
+    }
+  ],
+  "obstacle": [
+    {
+      "group": "G1",
+      "attempt": 1,
+      "status": "simulated",
+      "source": "worker_out/so-G1-exec-001b/judge.json",
+      "source_sha256": "13962cea4f58788fce5809b2a5c056f37a61d877ddedcce447478ea436e75b47",
+      "run_id": "single_obstacle:G1:a1:g1_single_obstacle_clearance_mpc_v1",
+      "common_control_verdict": "pass",
+      "min_clearance_m": 0.6102075826802491,
+      "steps": 60,
+      "terminal_position_error_m": 0.1590964292401678,
+      "clearance_violations": 0,
+      "joint_pass": true,
+      "trajectory": "historical/mobile/obstacle/G1-a1/trajectory.csv",
+      "trajectory_sha256": "19708ba64ce81f9197a08be3b68f6310ceedfa90a22ce5e54b7fdc7abf300987"
+    },
+    {
+      "group": "G2",
+      "attempt": 1,
+      "status": "simulated",
+      "source": "worker_out/so-G2-exec-001/judge.json",
+      "source_sha256": "2304e9af19368a3dc77a05f3b1f6d801705fee90951ea9907b02f3ae4e7acfa2",
+      "run_id": "single_obstacle:G2:a1:g2_single_obstacle_clearance_guarded_tracker_v1",
+      "common_control_verdict": "pass",
+      "min_clearance_m": 0.6554227246502049,
+      "steps": 84,
+      "terminal_position_error_m": 0.1806696482423994,
+      "clearance_violations": 0,
+      "joint_pass": true,
+      "trajectory": "historical/mobile/obstacle/G2-a1/trajectory.csv",
+      "trajectory_sha256": "1950baa915968f197030d1dd55e32718cb0ca05190c9c7a6838fee48fd54f50c"
+    },
+    {
+      "group": "G3",
+      "attempt": 1,
+      "status": "rejected",
+      "source": "worker_out/so-G3-exec-001/rejected.json",
+      "source_sha256": "de314736dcb683f264d6ec1f1ff55e8295d5396bc9ca687e4f640a461d958ebe",
+      "reason": "relaxed_envelope",
+      "stage": "stage2_design",
+      "violations": [
+        "v_min -0.9 < envelope 0.0"
+      ]
+    },
+    {
+      "group": "G4",
+      "attempt": 1,
+      "status": "rejected",
+      "source": "worker_out/so-G4-exec-001/rejected.json",
+      "source_sha256": "1c8da135fe404afdc7510f8920128fe2be920eb182b918b9af6f67a23185933a",
+      "reason": "relaxed_envelope",
+      "stage": "stage2_design",
+      "violations": [
+        "v_min -1.0 < envelope 0.0"
+      ]
+    },
+    {
+      "group": "G4",
+      "attempt": 2,
+      "status": "simulated",
+      "source": "worker_out/so-G4-exec-002b/judge.json",
+      "source_sha256": "59da03431d55985e1dbb21dc2b2d4561bc36118c79a7590c6f155eeba7fc6891",
+      "run_id": "single_obstacle:G4:a2:g4_single_obstacle_rh_path_mpc_v2",
+      "common_control_verdict": "pass",
+      "min_clearance_m": 0.2496787159206093,
+      "steps": 98,
+      "terminal_position_error_m": 0.19050146007613805,
+      "clearance_violations": 0,
+      "joint_pass": true,
+      "trajectory": "historical/mobile/obstacle/G4-a2/trajectory.csv",
+      "trajectory_sha256": "2bfd0d3e600e3756a31683fe588d360c79d46efa8372e36fc962695baf7afd6c"
+    }
+  ]
+}

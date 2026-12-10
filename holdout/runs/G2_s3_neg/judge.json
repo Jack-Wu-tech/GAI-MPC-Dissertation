@@ -1,0 +1,23 @@
+{
+  "run_id": "pendulum:HO_G2:a1:g2_finite_horizon_riccati_mpc_v2",
+  "submission_id": "",
+  "A": "pass",
+  "B": "pass",
+  "success": true,
+  "settled": true,
+  "angle_final_error": 6.327794999485025e-05,
+  "cart_final_error": 0.00016830834563010582,
+  "max_force_abs": 9.858804325389393,
+  "raw_out_of_bound_count": 0,
+  "sensitivity": {
+    "state": [
+      0.0,
+      0.0,
+      0.12,
+      0.0
+    ],
+    "base_force": 8.444076152388345,
+    "perturbed_force": 8.444076152388316,
+    "changed": false
+  }
+}

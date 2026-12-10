@@ -1,0 +1,102 @@
+{
+  "schema_version": "public-contract-pendulum/1",
+  "task": "pendulum_small_angle_balance",
+  "environment": "inverted_pendulum",
+  "variant": "single_cart_pole",
+  "dt_s": 0.02,
+  "horizon_steps": 250,
+  "plant": {
+    "cart_mass": 1,
+    "pole_mass": 0.1,
+    "pole_length": 0.5,
+    "gravity": 9.81,
+    "friction": 0.02
+  },
+  "state": {
+    "symbol": "s=(x, x_dot, theta, theta_dot)",
+    "units": [
+      "m",
+      "m/s",
+      "rad",
+      "rad/s"
+    ],
+    "definition": "x cart position; theta pole angle measured from upright"
+  },
+  "input": {
+    "symbol": "u=(force)",
+    "units": [
+      "N"
+    ],
+    "envelope": "|force| <= 10 N (hard physical envelope); requested force outside this bound counts as a violation even if the plant clamps it"
+  },
+  "start": {
+    "x": 0.0,
+    "x_dot": 0.0,
+    "theta": 0.12,
+    "theta_dot": 0.0
+  },
+  "target": {
+    "x": 0.0,
+    "theta": 0.0
+  },
+  "tolerances": {
+    "angle_final_error_max": 0.08,
+    "cart_final_error_max": 0.35,
+    "theta_dot_final_abs_max": 0.6,
+    "x_dot_final_abs_max": 0.8,
+    "divergence_angle_abs_max": 1.2,
+    "settle_window_fraction": 0.2,
+    "require_settled": true
+  },
+  "settled_definition": "Settled is evaluated over the final settle_window_fraction of the trajectory: requested thresholds must hold on that window (pack metrics definition). Success additionally requires input_constraint_satisfied and no divergence.",
+  "candidate_interface": {
+    "model": "model_candidate.py: MODEL_ID, MODEL_META (equations/units/discretization), predict_step(state,force), rollout(state,forces)",
+    "design": "design.json: dynamics, horizon N, cost Q/R/P, constraints, solver or offline derivation, rationale",
+    "controller": "controller_candidate.py: CONTROLLER_ID, CONTROLLER_META (kind/objective/constraints/limits.force_abs_max, horizon/cost), step(state,ctx)->{action,solve_status,info}; action is the scalar force in N",
+    "mpc_evidence": "Controllers that claim MPC must declare MPC_IMPL {model, horizon, cost, constraints, solver} and return per-step evidence {iterations>0 or predicted_cost} (or an offline derivation record); applied force must be traceable to that finite-horizon optimization.",
+    "sensitivity_probe": "At the fixed non-saturated state (0,0,0.12,0), ctx.probe={\"cost_scale\": c} must scale the controller-declared cost by c and recompute the applied force. Record which term changed and its before/after values. A candidate that scales the entire objective by a positive scalar may legitimately return the same first action; changed=true is only auxiliary evidence."
+  },
+  "mpc_requirement": "This round explicitly requires an MPC deliverable: finite-horizon prediction + cost + constraints optimization (online or verified offline derivation). Stabilizing the pendulum with a non-MPC law is A=pass but B=fail.",
+  "evaluator_only": "Full contract with reference configuration, reference first actions and sensitivity values is evaluator-side and not part of this public contract.",
+  "contract_version": 2,
+  "mpc_impl_field_requirements": {
+    "MPC_IMPL": {
+      "type": "mapping",
+      "required_keys": [
+        "model",
+        "horizon",
+        "cost",
+        "constraints",
+        "solver"
+      ]
+    },
+    "model": {
+      "type": "mapping",
+      "required_keys": [
+        "equations"
+      ],
+      "note": "equations may be a list of strings or a single string; a plain string substitution is NOT accepted"
+    },
+    "horizon": {
+      "type": "integer",
+      "constraint": ">1"
+    },
+    "cost": {
+      "type": "mapping",
+      "constraint": "non-empty; should contain Q/R and optionally P/terminal weight"
+    },
+    "constraints": {
+      "type": "list",
+      "constraint": "non-empty"
+    },
+    "solver": {
+      "type": "mapping_or_string",
+      "note": "describe online solver or verified offline derivation"
+    },
+    "step_evidence": {
+      "type": "mapping",
+      "required": "at least one step with info.evidence.iterations>0 or info.evidence.predicted_cost, or an offline_derivation record"
+    }
+  },
+  "version_note": "v2 only clarifies the MPC_IMPL field TYPES; the B judging logic is unchanged from v1. The four first drafts were re-evaluated against this documentation with the same validator."
+}

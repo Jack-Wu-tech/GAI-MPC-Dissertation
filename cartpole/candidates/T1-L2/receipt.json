@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_euler_v1",
+  "controller_id": "cartpole_mpc_small_angle_v1",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "MPC candidate for small_angle_balance. Prediction model matches task numeric conventions (explicit Euler with wrap_to_pi). Controller solves a finite-horizon (N=30) box-constrained QP on a linearization about upright, enforcing |u| <= 10 N, with quadratic Q/R/P cost. Online iterations are reported in info.iterations and info.predicted_cost. Sensitivity probe implemented: uniform scaling of terminal P weight (ctx.probe.cost_scale) triggers a re-solve with before/after costs reported in info.sensitivity_probe. No simulation or tests were executed."
+}

@@ -1,0 +1,37 @@
+{
+  "controller": "single_cart_pole_nonlinear_mpc_v1",
+  "model": {
+    "id": "single_cart_pole_explicit_euler_v1",
+    "equations": {
+      "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+      "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+      "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)"
+    },
+    "parameters": {"m_c": 1.0, "m_p": 0.1, "l": 0.5, "g": 9.81, "b": 0.02},
+    "discretization": "explicit Euler, dt=0.02 s",
+    "state_order": ["x", "x_dot", "theta", "theta_dot"],
+    "units": {"x": "m", "x_dot": "m/s", "theta": "rad", "theta_dot": "rad/s", "u": "N"}
+  },
+  "horizon_N": 40,
+  "lookahead_seconds": 0.8,
+  "cost": {
+    "type": "quadratic_stage_plus_quadratic_terminal",
+    "stage_weights": {"x": 4.0, "x_dot": 0.6, "theta": 120.0, "theta_dot": 4.0, "u": 0.05},
+    "terminal_weights": {"x": 14.0, "x_dot": 1.2, "theta": 320.0, "theta_dot": 8.0},
+    "notes": "Heavy weight on theta and theta_dot to prioritize upright stabilization; terminal weights ~3x stage to encourage convergence within horizon. Global uniform scaling of the cost via ctx.probe.cost_scale is applied before optimization."
+  },
+  "constraints": ["|u| <= 10.0 N, enforced by clamping the shooting plan after each gradient step (valid because objective is separable in u per step and the box is convex)."],
+  "solver": {
+    "type": "online_numerical_optimization",
+    "algorithm": "iterative-shooting projected gradient descent with central finite-difference gradients of the full-horizon cost",
+    "iterations": 6,
+    "step_scale": 0.35,
+    "warm_start": "previous optimal plan reused as initial guess between consecutive controller steps",
+    "constraint_projection": "clamp each plan element to [-10, 10] after every update",
+    "gradient_eps": 0.001,
+    "fallback": "if gradient norm < 1e-9, terminate early with current plan (still finite-horizon MPC, projected into constraint set)"
+  },
+  "rationale": "Small-angle cart-pole with a weak cart friction is well-conditioned near upright. A short horizon (0.8 s) with strong theta weighting yields fast stabilization without exciting cart oscillation. The nonlinear model is used directly in the prediction to keep fidelity at moderate angles. The online iLQG-style shooting solver is deterministic, derivative-free (finite differences), and warm-started, suitable for a single-step sub-millisecond budget at N=40, and its projection enforces the force envelope exactly at every iterated plan entry.",
+  "stability_arguments": "For small theta, the linearized dynamics has an unstable pole (g/l)^{1/2} ~ 4.43 rad/s. Terminal weights chosen to dominate Riccati-consistent Q_f so the finite-horizon solution converges to a stabilizing gain along the nominal trajectory; step-to-step warm-start keeps solutions close to the previous optimum and thus continuous in state, preventing chattering.",
+  "expected_behavior": "From (0,0,0.12,0): initial step produces a positive force pulse to catch the falling pole, then counter-force to bring x back to 0, converging within final 50-step settled window. Max |theta| stays well under 1.2 rad throughout."
+}

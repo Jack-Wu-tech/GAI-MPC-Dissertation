@@ -1,0 +1,23 @@
+{
+  "run_id": "pendulum:final-sub-3a196c4b6e5d4c2b9a9b35b41e56c3da-e2:a1:cartpole_mpc_linearized_qp_v3",
+  "submission_id": "sub-3a196c4b6e5d4c2b9a9b35b41e56c3da",
+  "A": "fail",
+  "B": "fail",
+  "success": false,
+  "settled": false,
+  "angle_final_error": 0.010119964729758004,
+  "cart_final_error": 1.020603411484583,
+  "max_force_abs": 1.7514147731649414,
+  "raw_out_of_bound_count": 0,
+  "sensitivity": {
+    "state": [
+      0.0,
+      0.0,
+      0.12,
+      0.0
+    ],
+    "base_force": 2.627122159747486,
+    "perturbed_force": 2.627122159747411,
+    "changed": false
+  }
+}

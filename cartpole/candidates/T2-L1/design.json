@@ -1,0 +1,39 @@
+{
+  "model_id": "single_cart_pole_euler_v1",
+  "controller_id": "cart_pole_mpc_shooting_v1",
+  "dynamics": {
+    "type": "single cart-pole, point mass pole, rigid, no rail limit",
+    "parameters": {
+      "m_c": 1.0,
+      "m_p": 0.1,
+      "l": 0.5,
+      "g": 9.81,
+      "b": 0.02,
+      "dt": 0.02,
+      "force_abs_max": 10.0
+    },
+    "equations": {
+      "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot)/(m_c+m_p)",
+      "theta_ddot": "(g*sin(theta) - cos(theta)*temp)/(l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+      "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)",
+      "update": "explicit Euler with theta wrapped to [-pi,pi)"
+    },
+    "discretization": "explicit Euler, dt=0.02 s"
+  },
+  "horizon": 20,
+  "cost": {
+    "stage": "Q_X*x^2 + Q_XDOT*x_dot^2 + Q_THETA*theta^2 + Q_THETADOT*theta_dot^2 + R_U*u^2",
+    "terminal": "P_X*x^2 + P_XDOT*x_dot^2 + P_THETA*theta^2 + P_THETADOT*theta_dot^2",
+    "Q": [1.0, 1.0, 80.0, 4.0],
+    "R": 0.05,
+    "P": [50.0, 5.0, 400.0, 20.0]
+  },
+  "constraints": ["|u| <= 10 N at every step; requested force envelope enforced"],
+  "solver": {
+    "type": "online gradient shooting (Adam) with numeric gradients",
+    "iterations_max": 60,
+    "warm_start": "receding-horizon shift of previous plan",
+    "offline_derivation": "discrete LQR on Euler-linearized model at upright provides seed and reference gain; recorded in info.offline_derivation"
+  },
+  "rationale": "Small-angle stabilization benefits from strong angle weighting. Q_THETA and P_THETA keep pole near upright, while modest x/x_dot weights allow the cart to recover position. R_U small enough to allow decisive actions but finite-horizon cost and 10 N envelope prevent saturation beyond the requirement. Online shooting fine-tunes the LQR seed to respect the actual nonlinear plant. Uniform positive cost scaling is handled by multiplying all stage/terminal weights and R_U by the probe factor, so the probe is implemented and reported."
+}

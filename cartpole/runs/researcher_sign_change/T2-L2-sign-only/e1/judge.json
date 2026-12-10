@@ -1,0 +1,23 @@
+{
+  "run_id": "pendulum:final-T2-L2-sign-only-e1:a1:cartpole_mpc_linearized_qp_v1",
+  "submission_id": "T2-L2-sign-only",
+  "A": "fail",
+  "B": "fail",
+  "success": false,
+  "settled": false,
+  "angle_final_error": 0.10166529957749151,
+  "cart_final_error": 3.897338679205038,
+  "max_force_abs": 1.824051859070272,
+  "raw_out_of_bound_count": 0,
+  "sensitivity": {
+    "state": [
+      0.0,
+      0.0,
+      0.12,
+      0.0
+    ],
+    "base_force": 2.7360777886054075,
+    "perturbed_force": 2.736077788605406,
+    "changed": false
+  }
+}

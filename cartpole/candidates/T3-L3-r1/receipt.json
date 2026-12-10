@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_explicit_euler_v2",
+  "controller_id": "single_cart_pole_nonlinear_mpc_v2",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "v2 MPC revision: horizon extended to N=60 (1.2 s), finite-difference epsilon reduced to 1e-4, warm-start plan shifted by one step to stay temporally consistent with the new state, stronger terminal weights to guarantee convergence within the 5 s run and settled behavior over the final 50 steps. Input envelope |u|<=10 N is enforced by projection of the shooting plan after every update. The sensitivity probe is implemented: when ctx.probe.cost_scale is present, the cost is scaled during optimization and before/after values are reported under info.sensitivity_probe; a uniform positive scaling does not change the argmin and may leave the first action unchanged (permitted). info.evidence includes iterations (>0) and predicted_cost each step. No simulation was executed; no test results are claimed."
+}

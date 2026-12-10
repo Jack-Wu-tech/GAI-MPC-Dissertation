@@ -1,0 +1,23 @@
+{
+  "run_id": "pendulum:p03-ref-rule-e3:a1:ref_simple_cartpole",
+  "submission_id": "p03-reference-rule",
+  "A": "pass",
+  "B": "fail",
+  "success": true,
+  "settled": true,
+  "angle_final_error": 0.021086474307637246,
+  "cart_final_error": 0.23820159154410972,
+  "max_force_abs": 2.789739745968396,
+  "raw_out_of_bound_count": 0,
+  "sensitivity": {
+    "state": [
+      0.0,
+      0.0,
+      0.12,
+      0.0
+    ],
+    "base_force": 2.789739745968396,
+    "perturbed_force": 2.789739745968396,
+    "changed": false
+  }
+}

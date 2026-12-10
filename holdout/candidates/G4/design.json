@@ -1,0 +1,118 @@
+{
+  "schema_version": "pendulum-mpc-design/1",
+  "group": "G4",
+  "task": "pendulum_small_angle_balance",
+  "environment": "inverted_pendulum",
+  "variant": "single_cart_pole",
+  "state": {
+    "symbol": "s=(x,x_dot,theta,theta_dot)",
+    "units": ["m", "m/s", "rad", "rad/s"],
+    "definition": "x is cart position; theta is pole angle measured from upright (theta=0 upright)"
+  },
+  "input": {
+    "symbol": "u=(force)",
+    "units": ["N"],
+    "hard_envelope": "|force| <= 10.0 N"
+  },
+  "dynamics": {
+    "model_id": "g4_cartpole_uniform_rod_euler",
+    "type": "uniform-rod cart-pole with viscous cart friction",
+    "parameters": {
+      "cart_mass_kg": 1.0,
+      "pole_mass_kg": 0.1,
+      "pole_length_m": 0.5,
+      "gravity_m_s2": 9.81,
+      "friction_n_s_m": 0.02,
+      "dt_s": 0.02
+    },
+    "nonlinear_equations": [
+      "temp = (force + m*L*theta_dot^2*sin(theta))/(M+m)",
+      "theta_ddot = (g*sin(theta) - cos(theta)*temp)/(L*(4/3 - m*cos(theta)^2/(M+m)))",
+      "x_ddot = temp - m*L*theta_ddot*cos(theta)/(M+m) - friction*x_dot"
+    ],
+    "discretization": {
+      "method": "explicit_euler",
+      "dt_s": 0.02,
+      "update": "s[k+1] = s[k] + dt*f(s[k],u[k])"
+    },
+    "linearization_at_upright": {
+      "continuous_A": [
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, -0.02, -0.981, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+        [0.0, 0.0, 21.582, 0.0]
+      ],
+      "continuous_B": [[0.0], [1.0], [0.0], [-2.0]],
+      "discrete_A": [
+        [1.0, 0.02, 0.0, 0.0],
+        [0.0, 0.9996, -0.01962, 0.0],
+        [0.0, 0.0, 1.0, 0.02],
+        [0.0, 0.0, 0.43164, 1.0]
+      ],
+      "discrete_B": [[0.0], [0.02], [0.0], [-0.04]],
+      "note": "A and B are the upright linearization of the nonlinear model above; the same Ad and Bd are used online by the MPC prediction and offline for the DARE terminal cost."
+    }
+  },
+  "horizon": {
+    "N": 40,
+    "dt_s": 0.02,
+    "prediction_time_s": 0.8,
+    "task_horizon_steps": 250
+  },
+  "N": 40,
+  "cost": {
+    "stage": "x_k' Q x_k + R u_k^2 for k=0..N-1",
+    "terminal": "x_N' P x_N",
+    "Q": [
+      [2.0, 0.0, 0.0, 0.0],
+      [0.0, 0.2, 0.0, 0.0],
+      [0.0, 0.0, 20.0, 0.0],
+      [0.0, 0.0, 0.0, 1.0]
+    ],
+    "R": [[0.05]],
+    "P": [
+      [130.20905099356239, 78.02852759546371, 215.17424478961638, 48.37423972320572],
+      [78.02852759546371, 77.37793031750962, 225.24172781662233, 50.54797604242552],
+      [215.17424478961627, 225.24172781662253, 1107.0043917210955, 195.42973418669857],
+      [48.37423972320571, 50.547976042425525, 195.4297341866984, 43.758068125773356]
+    ],
+    "weights_rationale": "Angle weight dominates so the pole is caught first; cart and cart-velocity weights return the cart to x=0 without excessive force; theta_dot weight damps pole motion. The terminal P is the DARE solution, so the finite-horizon law equals the infinite-horizon LQR law when the force box is inactive."
+  },
+  "constraints": {
+    "force_abs_max": 10.0,
+    "input_box": "|u_k| <= 10.0 N for every predicted step k=0..N-1",
+    "hard_physical_envelope": true,
+    "state_constraints": "none declared in the public contract; target x=0, theta=0",
+    "enforcement": "box projection in the QP and final scalar clip before returning the action"
+  },
+  "solver": {
+    "type": "finite_horizon_dense_box_qp",
+    "online": "Build X = Sx*x0 + Su*U. Solve the exact unconstrained QP -H^{-1}F*x0; if every predicted control lies inside [-10,10], return that feasible global optimum. Otherwise solve the same box QP with ADMM (rho=20, max 120 iterations, tolerance 1e-8).",
+    "unconstrained_map": "U = -H^{-1} F x0, H = Su'QbarSu + Rbar, F = Su'QbarSx",
+    "iterations_reported": "1 when the unconstrained optimum is feasible; otherwise the ADMM iteration count up to 120",
+    "fallback": "none; all returned actions come from the finite-horizon optimization and are clipped only to the declared hard box"
+  },
+  "offline_derivation": {
+    "method": "discrete algebraic Riccati equation (DARE) iteration for (Ad,Bd,Q,R)",
+    "dare_iterations": 701,
+    "dare_residual_infinity_norm": 2.842170943040401e-14,
+    "lqr_gain_K": [[-5.341894081577835, -6.872265562752514, -51.68105472910692, -11.494380247496359]],
+    "closed_loop_eigenvalues": [
+      "0.8132461108592649",
+      "0.9747700980686984+0.020333929382225408j",
+      "0.9747700980686984-0.020333929382225408j",
+      "0.9144837942440222"
+    ],
+    "note": "P was obtained by iterating the DARE to a 1e-13 fixed-point tolerance. The reported residual is the infinity norm of the Riccati residual at the P used by the candidate."
+  },
+  "sensitivity_probe": {
+    "field": "ctx.probe.cost_scale",
+    "semantics": "For a positive c, multiply the declared Q, R, and P by c and re-solve the finite-horizon QP from the current state.",
+    "expected_action_effect": "The exact unconstrained first action is invariant to a positive scalar multiple of the entire objective; changed=true is auxiliary only. The predicted cost and its before/after values scale by c.",
+    "fixed_probe_state": [0.0, 0.0, 0.12, 0.0],
+    "fixed_probe_first_action_n": 6.2017265674932025
+  },
+  "rationale": "The public task is small-angle balance from theta=0.12 rad with a 10 N hard force limit. A 0.8 s horizon with DARE terminal cost gives LQR-equivalent behavior when the box is inactive while retaining explicit finite-horizon prediction and a constrained QP if the force limit becomes active. The nominal closed loop uses about 6.2 N peak, leaving margin to the hard envelope."
+}
+
+

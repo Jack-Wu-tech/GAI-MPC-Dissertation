@@ -1,0 +1,11 @@
+--- parent/controller_candidate.py
++++ derived/controller_candidate.py
+@@ -82,7 +82,7 @@
+     xa_b = xa_u * B
+     xa_th = c * k_th
+     # theta_ddot = k_u*u - k_u*B*x_dot + k_th*theta
+-    th_u = k_u
++    th_u = -k_u
+     th_b = k_u * B
+     th_th = k_th
+ 

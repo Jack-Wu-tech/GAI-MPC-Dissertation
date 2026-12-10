@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_explicit_euler_v1",
+  "controller_id": "cartpole_mpc_linearized_qp_v3",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "Revision of cartpole_mpc_linearized_qp_v2 to address development failures (A=fail, B=fail, no declared reasons). Root-cause hypothesis: mis-indexed condensed-QP Hessian/gradient relative to prediction matrices, an incorrect upright linearization, and an underpowered solver on a too-short horizon. Changes: (1) correct continuous-time linearization about upright matching plant equations including friction-coupling cross terms; (2) consistent condensed prediction matrices A_bar and B_bar with X = A_bar*x0 + B_bar*U and a per-index diagonal weight W_diag for stage and terminal costs; (3) Hessian H = 2*B_bar^T W B_bar + 2*R*I and gradient built directly from those matrices; (4) horizon N=60; (5) FISTA-style accelerated projected gradient with 400 iterations and 1e-7 tolerance; (6) retuned weights Q_diag=[4.0,0.6,80.0,6.0], R=0.15, terminal scale 8.0. |u|<=10 N enforced both in the QP box and on the requested action; sensitivity probe scales all weights uniformly and reports before/after predicted cost and action. MPC_IMPL exposed with keys model, horizon, cost, constraints, solver."
+}

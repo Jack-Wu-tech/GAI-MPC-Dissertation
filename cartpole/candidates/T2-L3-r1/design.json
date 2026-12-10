@@ -1,0 +1,51 @@
+{
+  "controller": "cartpole_mpc_linearized_qp_v2",
+  "task": "small_angle_balance",
+  "dynamics": {
+    "equations": {
+      "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+      "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+      "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)"
+    },
+    "update": "explicit Euler dt=0.02, theta wrapped to [-pi, pi)",
+    "parameters": {
+      "m_c": 1.0,
+      "m_p": 0.1,
+      "l": 0.5,
+      "g": 9.81,
+      "b": 0.02,
+      "dt": 0.02
+    },
+    "force_clamp_N": 10.0
+  },
+  "prediction_model": "discrete-time forward-Euler linearization of the nonlinear cart-pole about upright, including cart viscous friction; used for MPC prediction (nonlinear model exposed in model_candidate.py)",
+  "horizon_N": 25,
+  "cost": {
+    "Q_diag": [8.0, 1.0, 60.0, 4.0],
+    "R": 0.5,
+    "terminal_scale": 4.0,
+    "form": "sum_{k=1..N-1} (z_k^T Q z_k + R u_k^2) + z_N^T (Q+P) z_N with P = 4*Q, penalizing (x, x_dot, theta, theta_dot) relative to goal",
+    "targets": {"x": 0.0, "theta": 0.0, "x_dot": 0.0, "theta_dot": 0.0}
+  },
+  "constraints": [
+    "box: |u_k| <= 10 N for every control in the horizon",
+    "requested action clamped to [-10, 10] N"
+  ],
+  "solver": {
+    "type": "condensed QP solved by projected gradient with fixed step (1/max-row-sum of |H|)",
+    "iterations_per_step": 80,
+    "gradient_tol": 1e-9,
+    "deterministic": true
+  },
+  "mpc_impl": {
+    "declared": true,
+    "location": "controller_candidate.py:MPC_IMPL",
+    "keys": ["model", "horizon", "cost", "constraints", "solver"]
+  },
+  "sensitivity_probe": {
+    "supported": true,
+    "trigger": "ctx.probe.cost_scale = c > 0",
+    "effect": "uniformly rescales Q, R, and terminal scale; recomputes action; reports before/after predicted cost and action in info.sensitivity_probe"
+  },
+  "rationale": "Small-angle initial condition with cart near target allows a linearized upright model; a moderate horizon with pole-angle and angle-rate dominant weights balances the pole while a modest cart-position weight holds x near 0. Force bounds handled exactly as box constraints in the QP. Added explicit MPC_IMPL declaration per development feedback."
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": "pendulum-run/1",
+  "run_id": "pendulum:final-sub-bcd7023a852f4fa49a8450fd8520ca21-e3:a1:None",
+  "submission_id": "sub-bcd7023a852f4fa49a8450fd8520ca21",
+  "task_id": "small_angle_balance",
+  "group": "final-sub-bcd7023a852f4fa49a8450fd8520ca21-e3",
+  "task_sha256": "280ecf3a228a6174ec865b7e4af8b08e5ec7f3208d64f8ac9e9c918bf93b994c",
+  "runner_sha256": "63496b06f6c5a9baaf78e1ca6b8c27679558518f148944db0f9836709a947585",
+  "validator_sha256": "94d045cf7c8bdffe9b0b79b2ba12c75ca7213755930e1ef983385af033657d7f",
+  "attempt": 1,
+  "note": "",
+  "candidate": {
+    "model_id": "single_cart_pole_euler_v1",
+    "controller_id": null,
+    "model_sha256": "77f83208a68f16daa23076fd95aa601ca07691b37794727b7478547dafb1f901",
+    "controller_sha256": "fea362b80612de0fdb94687ecf93a5612205a19ed624cb04ca3104372d69caaa"
+  },
+  "acceptance": {
+    "A_control_task": {
+      "verdict": "fail",
+      "metrics": {
+        "steps": 0,
+        "success": false,
+        "simulation_stable": false,
+        "solver_ok": false,
+        "solver_failure_count": 1,
+        "failure_reason": "empty trajectory"
+      },
+      "raw_out_of_bound_count": 0,
+      "solve_fail_count": 0
+    },
+    "B_mpc_implementation": {
+      "verdict": "not_evaluated",
+      "declared_ok": false,
+      "declared_reasons": [],
+      "mpc_impl": {},
+      "trace_evidence": {
+        "online_steps": 0,
+        "offline_steps": 0,
+        "ok": false
+      },
+      "protocol_errors": [],
+      "sensitivity_probe": {
+        "state": [
+          0.0,
+          0.0,
+          0.12,
+          0.0
+        ],
+        "base_force": null,
+        "perturbed_force": null,
+        "changed": false
+      }
+    }
+  },
+  "status_counts": {},
+  "elapsed_s": 0.003,
+  "candidate_runtime_failure": {
+    "phase": "controller_import",
+    "exception_type": "ModuleNotFoundError",
+    "step": null
+  },
+  "trajectory": {
+    "file": "trajectory.csv",
+    "sha256": "4206c6396967f74c3d25b8d36acff91fcde68aabe4e5a9f58dd88f14979ca8ec",
+    "steps": 0
+  },
+  "controller_step_ms": {
+    "observations": 0,
+    "median": null,
+    "max": null,
+    "sampling_period_ms": 20.0,
+    "above_sampling_period": 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "run_id": "pendulum:TL_T2_L1:a1:pendulum_fh_lqr_mpc_v1",
+  "submission_id": "",
+  "A": "pass",
+  "B": "pass",
+  "success": true,
+  "settled": true,
+  "angle_final_error": 0.00021899593371239396,
+  "cart_final_error": 0.0011345703531704132,
+  "max_force_abs": 6.437066171049582,
+  "raw_out_of_bound_count": 0,
+  "sensitivity": {
+    "state": [
+      0.0,
+      0.0,
+      0.12,
+      0.0
+    ],
+    "base_force": 6.437066171049582,
+    "perturbed_force": 6.43706617104957,
+    "changed": false
+  }
+}

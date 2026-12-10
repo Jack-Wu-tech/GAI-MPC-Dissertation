@@ -1,0 +1,20 @@
+{
+    "schema_version":  "single-obstacle-contract/1",
+    "robot_model":  "point mass, r_robot = 0 m (pack model has no robot radius; not back-fitted)",
+    "clearance_formula":  "c_k = ||p_k - p_obs|| - r_obs - r_robot; r_obs = 0.5 m, r_robot = 0 m",
+    "required_clearance_m":  0.1,
+    "final_error_xy_max_m":  0.25,
+    "early_termination_m":  0.2,
+    "early_termination_note":  "separate condition, not part of joint pass",
+    "obstacle":  {
+                     "x":  2.5,
+                     "y":  1.5,
+                     "r":  0.5
+                 },
+    "goal":  {
+                 "x":  5.0,
+                 "y":  3.0,
+                 "theta":  0.0
+             },
+    "frozen_at":  "2026-11-29T20:40:00+08:00"
+}

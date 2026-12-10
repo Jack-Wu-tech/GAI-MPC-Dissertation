@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_explicit_euler_v1",
+  "controller_id": "cartpole_mpc_linearized_qp_v2",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "Revision addresses the development failure 'no MPC_IMPL declaration' by adding an explicit MPC_IMPL mapping in controller_candidate.py with keys model, horizon, cost, constraints, solver. Finite-horizon MPC: prediction uses nonlinear model for predict_step/rollout and a forward-Euler linearization about upright for the online condensed QP. Horizon N=25, quadratic tracking cost with terminal scaling, box force constraints |u|<=10 N enforced in the solver and on the requested action, projected-gradient QP solve each step (80 iterations), and sensitivity probe scaling the cost uniformly with before/after cost and action reporting."
+}

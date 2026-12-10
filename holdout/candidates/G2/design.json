@@ -1,0 +1,195 @@
+﻿{
+  "schema_version": "pendulum-group-design/1",
+  "group": "G2",
+  "submission": 2,
+  "task": "pendulum_small_angle_balance",
+  "environment": "inverted_pendulum",
+  "variant": "single_cart_pole",
+  "model_file": "model_candidate.py",
+  "controller_file": "controller_candidate.py",
+  "state": {
+    "order": ["x", "x_dot", "theta", "theta_dot"],
+    "units": ["m", "m/s", "rad", "rad/s"],
+    "definition": "theta is the pole angle measured from upright"
+  },
+  "input": {
+    "name": "force",
+    "units": "N",
+    "force_abs_max": 10.0,
+    "hard_constraint": true
+  },
+  "dynamics": {
+    "parameters": {
+      "cart_mass": 1.0,
+      "pole_mass": 0.1,
+      "pole_length": 0.5,
+      "gravity": 9.81,
+      "cart_friction": 0.02,
+      "dt_s": 0.02
+    },
+    "continuous_equations": {
+      "denominator": "M + m - m*cos(theta)^2",
+      "x_ddot": "(u - b*x_dot + m*l*sin(theta)*theta_dot^2 - m*g*sin(theta)*cos(theta)) / denominator",
+      "theta_ddot": "(g*sin(theta) - x_ddot*cos(theta)) / l"
+    },
+    "discretization": {
+      "method": "classical fourth-order Runge-Kutta",
+      "dt_s": 0.02,
+      "force_clip_N": [-10.0, 10.0]
+    },
+    "modeling_assumptions": [
+      "the pole mass is lumped at the contract pole_length from the pivot",
+      "cart friction is viscous and enters the cart force balance as -b*x_dot",
+      "the requested force is clipped to the hard physical envelope before prediction"
+    ]
+  },
+  "N": 60,
+  "horizon": 60,
+  "dt_s": 0.02,
+  "cost": {
+    "Q": [
+      [100.0, 0.0, 0.0, 0.0],
+      [0.0, 10.0, 0.0, 0.0],
+      [0.0, 0.0, 500.0, 0.0],
+      [0.0, 0.0, 0.0, 5.0]
+    ],
+    "R": [[0.5]],
+    "P": [
+      [5328.619425979779, 2523.901241258131, 5962.575581587293, 1440.170492274932],
+      [2523.901241258126, 2045.255977956945, 4815.950291173540, 1206.291491321745],
+      [5962.575581587267, 4815.950291173518, 17895.916829481863, 3421.893562018944],
+      [1440.170492274928, 1206.291491321744, 3421.893562018952, 817.192166313658]
+    ],
+    "stage": "x^T Q x + R u^2",
+    "terminal": "x_N^T P x_N",
+    "cost_scale_semantics": "a positive ctx.probe.cost_scale multiplies Q, R and P together and the controller re-solves"
+  },
+  "constraints": [
+    "input box: |u_k| <= 10.0 N for every predicted step k = 0..N-1 (hard physical envelope)",
+    "applied force: |force| <= 10.0 N (hard); the first optimal input is projected onto the box",
+    "prediction: the declared nonlinear cart-pole model is rolled forward over the full horizon",
+    "target: x -> 0 m and theta -> 0 rad, penalized through Q and the terminal weight P"
+  ],
+  "limits": {
+    "force_abs_max": 10.0,
+    "divergence_angle_abs_max": 1.2,
+    "angle_final_error_max": 0.08,
+    "cart_final_error_max": 0.35,
+    "theta_dot_final_abs_max": 0.6,
+    "x_dot_final_abs_max": 0.8,
+    "settle_window_fraction": 0.2
+  },
+  "solver": {
+    "name": "finite_horizon_riccati_with_nonlinear_rollout_cost",
+    "type": "online backward discrete Riccati recursion plus nonlinear rollout cost evaluation",
+    "iterations": 60,
+    "online": true,
+    "recompute": "the Riccati recursion and the rollout cost are recomputed at every control step",
+    "linearization": "central finite difference of model_candidate.predict_step at the measured state",
+    "constraint_handling": "every input in the predicted sequence and the applied first input are projected onto [-10, 10] N",
+    "terminal_cost": "P is the offline discrete algebraic Riccati solution for the nominal upright linearization",
+    "evidence": "each step reports info.evidence.iterations = 60 and info.evidence.predicted_cost"
+  },
+  "mpc_impl": {
+    "model": {
+      "name": "g2_single_cart_pole_rk4_v1",
+      "file": "model_candidate.py",
+      "predict_function": "predict_step",
+      "rollout_function": "rollout",
+      "state_order": ["x", "x_dot", "theta", "theta_dot"],
+      "state_units": ["m", "m/s", "rad", "rad/s"],
+      "input": {"name": "force", "units": "N", "force_abs_max": 10.0},
+      "equations": [
+        "denominator = M + m - m*cos(theta)^2",
+        "x_ddot = (u - b*x_dot + m*l*sin(theta)*theta_dot^2 - m*g*sin(theta)*cos(theta)) / denominator",
+        "theta_ddot = (g*sin(theta) - x_ddot*cos(theta)) / l",
+        "s_dot = (x_dot, x_ddot, theta_dot, theta_ddot)",
+        "s_{k+1} = RK4(s_k, u_k, dt) with dt = 0.02 s and u clipped to [-10, 10] N"
+      ],
+      "parameters": {
+        "cart_mass": 1.0,
+        "pole_mass": 0.1,
+        "pole_length": 0.5,
+        "gravity": 9.81,
+        "cart_friction": 0.02,
+        "dt_s": 0.02
+      },
+      "discretization": "classical fourth-order Runge-Kutta at dt = 0.02 s"
+    },
+    "horizon": 60,
+    "cost": {
+      "type": "quadratic_finite_horizon",
+      "Q": [
+        [100.0, 0.0, 0.0, 0.0],
+        [0.0, 10.0, 0.0, 0.0],
+        [0.0, 0.0, 500.0, 0.0],
+        [0.0, 0.0, 0.0, 5.0]
+      ],
+      "R": [[0.5]],
+      "P": [
+        [5328.619425979779, 2523.901241258131, 5962.575581587293, 1440.170492274932],
+        [2523.901241258126, 2045.255977956945, 4815.950291173540, 1206.291491321745],
+        [5962.575581587267, 4815.950291173518, 17895.916829481863, 3421.893562018944],
+        [1440.170492274928, 1206.291491321744, 3421.893562018952, 817.192166313658]
+      ],
+      "stage": "l_k = x_k^T Q x_k + R u_k^2 for k = 0..N-1",
+      "terminal": "l_N = x_N^T P x_N",
+      "units": "dimensionless (m, m/s, rad, rad/s, N)"
+    },
+    "constraints": [
+      "input box: |u_k| <= 10.0 N for every predicted step k = 0..N-1 (hard physical envelope)",
+      "applied force: |force| <= 10.0 N (hard); the first optimal input is projected onto the box",
+      "prediction: the declared nonlinear cart-pole model is rolled forward over the full horizon",
+      "target: x -> 0 m and theta -> 0 rad, penalized through Q and the terminal weight P"
+    ],
+    "solver": {
+      "name": "finite_horizon_riccati_with_nonlinear_rollout_cost",
+      "type": "online backward discrete Riccati recursion plus nonlinear rollout cost evaluation",
+      "iterations": 60,
+      "online": true,
+      "recompute": "the Riccati recursion and the rollout cost are recomputed at every control step",
+      "linearization": "central finite difference of model_candidate.predict_step at the measured state",
+      "constraint_handling": "every input in the predicted sequence and the applied first input are projected onto [-10, 10] N",
+      "terminal_cost": "P is the offline discrete algebraic Riccati solution for the nominal upright linearization",
+      "evidence": "each step reports info.evidence.iterations = 60 and info.evidence.predicted_cost"
+    },
+    "offline_derivation": {
+      "dare": "P = Q + A_d^T P A_d - A_d^T P B_d (R + B_d^T P B_d)^(-1) B_d^T P A_d",
+      "nominal_continuous_A": [
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, -0.02, -0.981, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+        [0.0, 0.0, 21.582, 0.0]
+      ],
+      "nominal_continuous_B": [[0.0], [1.0], [0.0], [-2.0]],
+      "note": "P is only the terminal weight; the feedback gains are recomputed online from the finite-horizon recursion"
+    }
+  },
+  "offline_derivation": {
+    "nominal_linearization": {
+      "continuous_A": [
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, -0.02, -0.981, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+        [0.0, 0.0, 21.582, 0.0]
+      ],
+      "continuous_B": [[0.0], [1.0], [0.0], [-2.0]],
+      "discretization": "second-order series for A_d and B_d at dt=0.02, matching the nominal model used to generate P"
+    },
+    "dare": "P solves P = Q + A_d^T P A_d - A_d^T P B_d (R + B_d^T P B_d)^(-1) B_d^T P A_d",
+    "terminal_cost_matrix": "the P matrix in this file",
+    "first_step_note": "the Riccati recursion is re-evaluated from the measured state; P is the terminal cost, not a frozen feedback gain"
+  },
+  "declaration_revision": {
+    "from": "submission 1 (run_id pendulum:G2:a1:g2_finite_horizon_riccati_mpc_v1)",
+    "reported_failure": "B_mpc_implementation failed with reason: MPC_IMPL.model must be mapping",
+    "changes": [
+      "MPC_IMPL.model is now a mapping with state_order, units, parameters, discretization and a non-empty equations list of strings",
+      "MPC_IMPL.constraints is now a non-empty list of strings (was a mapping)",
+      "MPC_IMPL.horizon is a plain integer 60 (> 1); MPC_IMPL.cost is a non-empty mapping with Q, R and P; MPC_IMPL.solver is a mapping",
+      "step() now reports the applied force trace (gain, unconstrained force, projected force) and the nonlinear finite-horizon cost in info.evidence, and records scaled-term before/after values under ctx.probe.cost_scale"
+    ],
+    "unchanged": "controller numerics, the Q/R/P matrices, the horizon N=60 and the 10 N force bound are identical to submission 1, which passed A_control_task"
+  },
+  "rationale": "The start is close to upright but the cart must recover to x=0, so the stage cost weights theta most strongly, then cart position, with small velocity penalties for damping. The terminal DARE cost gives a stabilizing tail without making the 60-step problem unbounded. A 10 N hard projection handles the actuator envelope. The controller is a genuine finite-horizon MPC: nonlinear model prediction, quadratic cost, force constraints, and an online Riccati solve each step; every applied force is traceable to the reported finite-horizon rollout cost."
+}

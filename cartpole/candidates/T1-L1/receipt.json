@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_euler_v1",
+  "controller_id": "cart_pole_mpc_linearized_v1",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "One-shot finite-horizon MPC candidate delivered without execution or simulation feedback. Uses specified cart-pole equations with explicit Euler. Solver: coarse grid plus golden-section refinement over the first-step force with a zero-force tail over horizon 25; per-step info reports iterations and predicted_cost. Sensitivity probe implemented: when ctx.probe.cost_scale is set, cost is scaled and before/after cost and action values are recorded in info.sensitivity_probe. No test results are claimed."
+}

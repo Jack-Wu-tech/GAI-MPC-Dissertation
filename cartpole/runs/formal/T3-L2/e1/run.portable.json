@@ -1,0 +1,154 @@
+{
+  "schema_version": "pendulum-run/1",
+  "run_id": "pendulum:final-sub-421e8265d18a46dc9d86ac0011197dae-e1:a1:single_cart_pole_nonlinear_mpc_v1",
+  "submission_id": "sub-421e8265d18a46dc9d86ac0011197dae",
+  "task_id": "small_angle_balance",
+  "group": "final-sub-421e8265d18a46dc9d86ac0011197dae-e1",
+  "task_sha256": "a5de52cd476a1cb83c360f2db500783e875e53a8258dab6c217250c09f2b3351",
+  "runner_sha256": "63496b06f6c5a9baaf78e1ca6b8c27679558518f148944db0f9836709a947585",
+  "validator_sha256": "94d045cf7c8bdffe9b0b79b2ba12c75ca7213755930e1ef983385af033657d7f",
+  "attempt": 1,
+  "note": "",
+  "candidate": {
+    "model_id": "single_cart_pole_explicit_euler_v1",
+    "controller_id": "single_cart_pole_nonlinear_mpc_v1",
+    "model_sha256": "bbe6ee27953d4f8b17dcb7268e4fcf82cfe613e99cb6705a82b04b93843479ea",
+    "controller_sha256": "1e5c627c279a1f57c5718cac25dbb071b218d0e2ac4597f790d55a2634b19a55"
+  },
+  "acceptance": {
+    "A_control_task": {
+      "verdict": "fail",
+      "metrics": {
+        "steps": 250,
+        "success": false,
+        "simulation_stable": true,
+        "solver_ok": true,
+        "solver_failure_count": 0,
+        "solver_failed_count": 0,
+        "solver_status_counts": {
+          "ok": 250
+        },
+        "upright_success": true,
+        "cart_position_success": false,
+        "settled": false,
+        "settling_time": null,
+        "angle_final_error": 0.017140359314325358,
+        "cart_final_error": 1.587341107523023,
+        "final_error_xy": 1.587341107523023,
+        "final_error_theta": 0.017140359314325358,
+        "final_theta_dot_abs": 0.007828167256368848,
+        "final_x_dot_abs": 0.0863383058367349,
+        "angle_iae": 0.11481737522031951,
+        "angle_ise": 0.004490102990034226,
+        "cart_iae": 5.002168221422765,
+        "cart_ise": 6.537554994313613,
+        "max_angle_abs": 0.08263516686641312,
+        "max_cart_abs": 1.6068709723155465,
+        "max_force_abs": 1.3095093680959122,
+        "input_constraint_satisfied": true,
+        "rail_constraint_required": false,
+        "rail_constraint_satisfied": null,
+        "rail_limit": null,
+        "input_violation_count": 0,
+        "rail_violation_count": 0,
+        "control_limit_violation_count": 0,
+        "saturation_count": 0,
+        "saturation_ratio": 0.0,
+        "total_constraint_violations": 0
+      },
+      "raw_out_of_bound_count": 0,
+      "solve_fail_count": 0
+    },
+    "B_mpc_implementation": {
+      "verdict": "fail",
+      "declared_ok": true,
+      "declared_reasons": [],
+      "mpc_impl": {
+        "model": {
+          "equations": {
+            "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+            "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+            "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)"
+          },
+          "discretization": "explicit Euler, dt=0.02 s",
+          "parameters": {
+            "m_c": 1.0,
+            "m_p": 0.1,
+            "l": 0.5,
+            "g": 9.81,
+            "b": 0.02
+          },
+          "units": {
+            "x": "m",
+            "x_dot": "m/s",
+            "theta": "rad",
+            "theta_dot": "rad/s",
+            "u": "N"
+          }
+        },
+        "horizon": 40,
+        "cost": {
+          "type": "quadratic",
+          "stage_weights": {
+            "x": 4.0,
+            "x_dot": 0.6,
+            "theta": 120.0,
+            "theta_dot": 4.0,
+            "u": 0.05
+          },
+          "terminal_weights": {
+            "x": 14.0,
+            "x_dot": 1.2,
+            "theta": 320.0,
+            "theta_dot": 8.0
+          },
+          "note": "Cost is scaled by ctx.probe.cost_scale when present."
+        },
+        "constraints": [
+          "|u| <= 10.0 N (hard envelope enforced by projected gradient clamp)"
+        ],
+        "solver": {
+          "name": "iterative_shooting_projected_gradient",
+          "iters": 6,
+          "step": 0.35,
+          "warm_start": true,
+          "gradient": "central finite difference of full trajectory cost",
+          "constraint_handling": "clamp plan entries to [-10, 10] after each update"
+        }
+      },
+      "trace_evidence": {
+        "online_steps": 0,
+        "offline_steps": 0,
+        "ok": false
+      },
+      "protocol_errors": [],
+      "sensitivity_probe": {
+        "state": [
+          0.0,
+          0.0,
+          0.12,
+          0.0
+        ],
+        "base_force": 5.175441942659916,
+        "perturbed_force": 5.317508608915424,
+        "changed": true
+      }
+    }
+  },
+  "status_counts": {
+    "ok": 250
+  },
+  "elapsed_s": 5.162,
+  "trajectory": {
+    "file": "trajectory.csv",
+    "sha256": "a04939f5a87eeb974981e2be7984307bc538c71e9c3056a4bb86c787fe33fee3",
+    "steps": 250
+  },
+  "controller_step_ms": {
+    "observations": 250,
+    "median": 14.565449993824586,
+    "max": 78.42930001788773,
+    "sampling_period_ms": 20.0,
+    "above_sampling_period": 54
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "archive": "formal transfer candidate P01, profile E1",
+  "kind": "companion verification; not additional formal evidence",
+  "verification_environment": {
+    "numpy": "2.2.6",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python": "3.10.20",
+    "scipy": "1.15.3"
+  },
+  "original_run_id": "worker:C-82196007f39c4df9bb43d41f11c6e16c:A",
+  "candidate_sha256": "5327e7bc16fefe0894aed59a075be96d0cbcbd54e7435fb42f61724838743a1a",
+  "steps": 120,
+  "joint_pass": true,
+  "max_abs_plan_delta_N": 0.0,
+  "max_abs_state_or_force_delta": 0.0,
+  "abs_tolerance": 1e-06,
+  "result": "matched",
+  "source": "analysis/transfer.py --replay P01 E1 with a new external output directory; recorded from command stdout"
+}

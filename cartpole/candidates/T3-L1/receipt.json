@@ -1,0 +1,11 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_euler_v1",
+  "controller_id": "cart_pole_mpc_lin_terminal_v1",
+  "files": [
+    "model_candidate.py",
+    "controller_candidate.py",
+    "design.json"
+  ],
+  "notes": "MPC controller with nonlinear plant model exposed for verification and linear-in-u prediction model used inside a deterministic projected coordinate-descent solver over a 25-step box-constrained input sequence. Terminal cost enforces stabilization. Sensitivity probe scales the total quadratic cost by ctx.probe.cost_scale and recomputes action; before/after predicted costs and resulting action are recorded in info.sensitivity_probe. No test results were executed or are claimed."
+}

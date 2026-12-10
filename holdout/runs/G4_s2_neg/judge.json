@@ -1,0 +1,23 @@
+{
+  "run_id": "pendulum:HO_G4:a1:g4_cartpole_finite_horizon_box_mpc",
+  "submission_id": "",
+  "A": "pass",
+  "B": "pass",
+  "success": true,
+  "settled": true,
+  "angle_final_error": 8.749280105602808e-05,
+  "cart_final_error": 0.0012027600114063856,
+  "max_force_abs": 5.1681054729110025,
+  "raw_out_of_bound_count": 0,
+  "sensitivity": {
+    "state": [
+      0.0,
+      0.0,
+      0.12,
+      0.0
+    ],
+    "base_force": 6.2017265674932025,
+    "perturbed_force": 6.201726567493464,
+    "changed": false
+  }
+}

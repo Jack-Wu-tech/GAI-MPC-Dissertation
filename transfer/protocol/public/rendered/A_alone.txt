@@ -1,0 +1,8 @@
+A 1 kg cart must come to rest at the origin. A fixed MPC solver optimizes the sequence U of N scalar force commands, one in newtons for each successive control interval. Each command is held for one interval. The actuator accepts commands of at most 4 N in magnitude. Its specification limits changes between successive sampled commands, with a rated slew of 4 N/s in either direction. The control interval is 0.05 s. At each control step, u_prev is the force actually applied immediately before the prediction starts. The limits apply throughout the planned sequence, including entry into its first interval.
+
+The plant, objective and QP solver are supplied. Implement only the following Python function using NumPy:
+build_constraints(N, dt, rate, force_limit, u_prev)
+
+Return (C, lower, upper) such that lower <= C @ U <= upper describes the permitted force sequences. C must have N columns; lower and upper must be one-dimensional arrays with one entry per row. Equivalent linear representations are accepted. The function must use the supplied arguments and support positive integer N (including one), positive dt, rate and force_limit, and any previous force within the force limits. It may be called with different valid arguments.
+
+Return exactly one fenced Python code block containing the import and the function.

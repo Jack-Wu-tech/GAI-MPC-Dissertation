@@ -1,0 +1,247 @@
+﻿{
+  "schema_version": "candidate-design/1",
+  "candidate_id": "g3_pendulum_mpc_v2",
+  "group": "G3",
+  "task": "pendulum_small_angle_balance",
+  "environment": "inverted_pendulum",
+  "variant": "single_cart_pole",
+  "revision": {
+    "submission": 2,
+    "of": 3,
+    "previous_candidate_id": "g3_pendulum_mpc_v1",
+    "changes": [
+      "MPC_IMPL.model is now a mapping with a non-empty equations list (was a plain string).",
+      "MPC_IMPL.constraints is now a non-empty list (was a mapping).",
+      "MPC_IMPL.solver is now a mapping with name/type/iteration fields.",
+      "MPC_IMPL.horizon remains an integer greater than one.",
+      "MPC_IMPL.cost is a non-empty mapping with Q, R and terminal P.",
+      "MODEL_META.equations is now a list of strings.",
+      "The sensitivity probe reports before/after per-term scales, first actions, predicted costs and the cost ratio."
+    ]
+  },
+  "model_candidate": {
+    "path": "model_candidate.py",
+    "id": "g3_cartpole_point_mass_rk4_v2",
+    "functions": ["predict_step", "rollout", "derivatives"],
+    "meta_fields": ["equations", "units", "discretization", "parameters"]
+  },
+  "N": 50,
+  "dt_s": 0.02,
+  "state": {
+    "symbol": "s=(x,x_dot,theta,theta_dot)",
+    "order": ["x", "x_dot", "theta", "theta_dot"],
+    "units": ["m", "m/s", "rad", "rad/s"],
+    "definition": "x is cart position; theta is pole angle measured from upright",
+    "target": {"x": 0.0, "theta": 0.0}
+  },
+  "input": {
+    "symbol": "u",
+    "name": "force",
+    "units": "N",
+    "hard_envelope_abs_max": 10.0
+  },
+  "dynamics": {
+    "model": "single cart-pole, point-mass pole at distance l from the pivot, viscous cart friction, no pole-joint damping",
+    "parameters": {
+      "cart_mass_kg": 1.0,
+      "pole_mass_kg": 0.1,
+      "pole_length_m": 0.5,
+      "gravity_m_per_s2": 9.81,
+      "cart_friction_N_per_m_per_s": 0.02,
+      "dt_s": 0.02
+    },
+    "equations": [
+      "D = M + m*sin(theta)^2",
+      "x_ddot = (u - b*x_dot - m*g*sin(theta)*cos(theta) + m*l*theta_dot^2*sin(theta)) / D",
+      "theta_ddot = (g*sin(theta) - x_ddot*cos(theta)) / l",
+      "state_derivative = [x_dot, x_ddot, theta_dot, theta_ddot]",
+      "friction = -b*x_dot (viscous cart damping; no pole-joint damping)"
+    ],
+    "continuous_time": {
+      "denominator": "D = M + m*sin(theta)^2",
+      "x_ddot": "(u - b*x_dot - m*g*sin(theta)*cos(theta) + m*l*theta_dot^2*sin(theta)) / D",
+      "theta_ddot": "(g*sin(theta) - x_ddot*cos(theta)) / l",
+      "state_derivative": "[x_dot, x_ddot, theta_dot, theta_ddot]"
+    },
+    "discretization": {
+      "nonlinear_model": "classical fourth-order Runge-Kutta (RK4)",
+      "qp_linearization": "zero-order-hold matrix exponential",
+      "dt_s": 0.02,
+      "integration_steps_per_control": 1
+    },
+    "upright_linearization": {
+      "point": "x=0, x_dot=0, theta=0, theta_dot=0",
+      "continuous_A": [
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, -0.02, -0.981, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+        [0.0, 0.04, 21.582, 0.0]
+      ],
+      "continuous_B": [[0.0], [1.0], [0.0], [-2.0]],
+      "discrete_A": [
+        [1.0, 0.01999600027164657, -0.0001963150171982319, -0.000001308433870578605],
+        [0.0, 0.9996000276572121, -0.01964431488628012, -0.0001963150171982319],
+        [0.0, 0.000008004689794015569, 1.004319453751909, 0.02002878816169631],
+        [0.0, 0.0008009914326719723, 0.4322534535050420, 1.004319453751909]
+      ],
+      "discrete_B": [
+        [0.000199986417671],
+        [0.019998617139388],
+        [-0.000400234489701],
+        [-0.040049571633599]
+      ],
+      "note": "The discrete matrices are expm([[A,B],[0,0]]*dt) truncated to the state/input block; this matches the RK4 model to first order in dt."
+    }
+  },
+  "horizon": {
+    "N": 50,
+    "dt_s": 0.02,
+    "seconds": 1.0,
+    "receding_horizon": true,
+    "applied_control": "first optimized control only"
+  },
+  "cost": {
+    "form": "J = sum_{k=0}^{N-1} (x_k^T Q x_k + R u_k^2) + x_N^T P x_N",
+    "state_error": "x_k = (x, x_dot, theta, theta_dot) relative to target (0,0,0,0)",
+    "Q": [3.0, 1.0, 50.0, 2.0],
+    "Q_named": {"x": 3.0, "x_dot": 1.0, "theta": 50.0, "theta_dot": 2.0},
+    "Q_matrix": [
+      [3.0, 0.0, 0.0, 0.0],
+      [0.0, 1.0, 0.0, 0.0],
+      [0.0, 0.0, 50.0, 0.0],
+      [0.0, 0.0, 0.0, 2.0]
+    ],
+    "R": 0.1,
+    "R_matrix": [[0.1]],
+    "P": [
+      [220.18790476990804, 134.40616564217476, 353.01574864735130, 81.01122413541192],
+      [134.40616564217493, 160.35807114047570, 433.60503013437950, 100.09841922189960],
+      [353.01574864735176, 433.60503013437886, 2145.442264509107, 364.95510632000173],
+      [81.01122413541204, 100.09841922189962, 364.95510632000196, 83.45266451578738]
+    ],
+    "terminal_cost_derivation": "P is the stabilizing solution of the discrete algebraic Riccati equation A_D^T P A_D - A_D^T P B_D (R + B_D^T P B_D)^(-1) B_D^T P A_D + Q = P."
+  },
+  "constraints": [
+    "hard input box: -10 N <= u_k <= +10 N for every predicted step k = 0..N-1",
+    "the applied force is projected onto [-10, 10] N before it is returned",
+    "state constraints: none; state tracking is penalized softly",
+    "no rail or obstacle constraints exist in the single-cart-pole small-angle variant"
+  ],
+  "constraints_detail": {
+    "force_abs_max": 10.0,
+    "input_box": [-10.0, 10.0],
+    "state_constraints": "none",
+    "constraint_handling": "hard projection of every predicted control onto [-10, 10] N"
+  },
+  "solver": {
+    "name": "projected_gradient_box_qp",
+    "type": "online finite-horizon box-constrained quadratic program",
+    "decision_variables": "N=50 force values u_0..u_{N-1}",
+    "initialization": "DARE LQR sequence projected onto the force box",
+    "iteration": "projected negative gradient d = clip(U - grad J) - U, exact line search on the quadratic cost",
+    "max_iterations": 30,
+    "convergence_tolerance": 1e-8,
+    "terminal_cost": "DARE P",
+    "applied_control": "first optimized control (receding horizon)",
+    "reported_evidence": "iterations, predicted_cost, cost breakdown, predicted terminal state, control sequence head",
+    "online": true
+  },
+  "mpc_impl": {
+    "model": {
+      "id": "g3_cartpole_point_mass_rk4_v2",
+      "source": "model_candidate.py",
+      "state_order": ["x", "x_dot", "theta", "theta_dot"],
+      "state_units": ["m", "m/s", "rad", "rad/s"],
+      "input": {"name": "force", "symbol": "u", "units": "N", "envelope_abs_max": 10.0},
+      "parameters": {
+        "cart_mass_kg": 1.0,
+        "pole_mass_kg": 0.1,
+        "pole_length_m": 0.5,
+        "gravity_m_per_s2": 9.81,
+        "cart_friction_N_per_m_per_s": 0.02,
+        "dt_s": 0.02
+      },
+      "equations": [
+        "D = M + m*sin(theta)^2",
+        "x_ddot = (force - b*x_dot - m*g*sin(theta)*cos(theta) + m*l*theta_dot^2*sin(theta)) / D",
+        "theta_ddot = (g*sin(theta) - x_ddot*cos(theta)) / l",
+        "friction = -b*x_dot (viscous cart damping; no pole-joint damping)",
+        "state_derivative = [x_dot, x_ddot, theta_dot, theta_ddot]",
+        "nonlinear_propagation = classical RK4 with dt = 0.02 s",
+        "qp_prediction_model: x_{k+1} = A_D x_k + B_D u_k about upright, (A_D, B_D) = ZOH matrix exponential of the continuous linearization"
+      ],
+      "discretization": {
+        "nonlinear_model": "classical fourth-order Runge-Kutta (RK4)",
+        "qp_linearization": "zero-order-hold matrix exponential",
+        "dt_s": 0.02
+      }
+    },
+    "horizon": 50,
+    "cost": {
+      "form": "J = sum_{k=0}^{N-1} (x_k^T Q x_k + R u_k^2) + x_N^T P x_N",
+      "Q": [3.0, 1.0, 50.0, 2.0],
+      "Q_named": {"x": 3.0, "x_dot": 1.0, "theta": 50.0, "theta_dot": 2.0},
+      "R": 0.1,
+      "P": [
+        [220.18790476990804, 134.40616564217476, 353.01574864735130, 81.01122413541192],
+        [134.40616564217493, 160.35807114047570, 433.60503013437950, 100.09841922189960],
+        [353.01574864735176, 433.60503013437886, 2145.442264509107, 364.95510632000173],
+        [81.01122413541204, 100.09841922189962, 364.95510632000196, 83.45266451578738]
+      ],
+      "terminal_weight": "P is the stabilizing DARE solution for (A_D, B_D, Q, R)"
+    },
+    "constraints": [
+      "hard input box: -10 N <= u_k <= +10 N for every predicted step k = 0..N-1",
+      "the returned action is projected onto [-10, 10] N before it is applied",
+      "state constraints: none; state tracking is a soft quadratic penalty",
+      "no rail or obstacle constraints exist in the single-cart-pole small-angle variant"
+    ],
+    "solver": {
+      "name": "projected_gradient_box_qp",
+      "type": "online finite-horizon box-constrained quadratic program",
+      "decision_variables": "N force values u_0 .. u_{N-1}",
+      "initialization": "DARE LQR sequence projected onto the input box",
+      "direction": "projected negative gradient d = clip(U - grad J) - U",
+      "line_search": "exact line search on the quadratic cost",
+      "max_iterations": 30,
+      "convergence_tolerance": 1e-8,
+      "applied_control": "first optimized control only (receding horizon)"
+    }
+  },
+  "offline_derivation": {
+    "dare_residual_max_abs": 1.68e-11,
+    "lqr_gain_K": [-4.588686479597489, -6.755821743923831, -51.78894557358285, -11.30916631432586],
+    "closed_loop_poles": [
+      {"re": 0.813801254616746, "im": 0.0},
+      {"re": 0.976008118353823, "im": 0.015406763140704},
+      {"re": 0.976008118353823, "im": -0.015406763140704},
+      {"re": 0.904791222700533, "im": 0.0}
+    ],
+    "initial_force_at_start_state": 6.214673468829941,
+    "initial_state": [0.0, 0.0, 0.12, 0.0],
+    "derivation": "Computed offline in double precision from the upright linearization with Q=diag(3,1,50,2), R=0.1, dt=0.02; the DARE residual is numerically zero."
+  },
+  "sensitivity_probe": {
+    "entry_point": "ctx.probe.cost_scale",
+    "behavior": "multiply the entire declared cost (Q, R and P) by cost_scale, re-solve the box-QP, and report the resulting first action and predicted cost",
+    "reported_fields": [
+      "before.first_action",
+      "after.first_action",
+      "before.predicted_cost",
+      "after.predicted_cost",
+      "cost_ratio_after_over_before",
+      "expected_cost_ratio",
+      "changed"
+    ],
+    "homogeneity_note": "The declared cost is positive-homogeneous, so a positive uniform scale preserves the constrained minimizer and may leave the first action unchanged; the predicted cost still scales by c. changed is auxiliary evidence."
+  },
+  "rationale": [
+    "N=50 gives one second of look-ahead, enough for the 0.12 rad initial recovery while keeping the online QP small.",
+    "Q.theta=50 and Q.theta_dot=2 strongly penalize angle and angular-rate errors, directly targeting the angle and settling tolerances.",
+    "Q.x=3 and Q.x_dot=1 prevent the pole recovery from leaving a cart-position or cart-velocity offset.",
+    "P is the DARE solution for the same Q and R, so the finite-horizon problem has the infinite-horizon LQR policy as its unconstrained optimum; the online projection only changes the policy when the hard force bound is active.",
+    "The controller uses the model candidate's upright linearization for prediction and recomputes the box-constrained optimum at every step, with per-step optimization evidence.",
+    "The sensitivity probe scales every declared cost term, re-solves the QP, and records before/after actions and costs."
+  ]
+}
+

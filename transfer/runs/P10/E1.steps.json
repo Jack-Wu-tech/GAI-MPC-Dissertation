@@ -1,0 +1,14 @@
+[
+  {
+    "args": {
+      "N": 30,
+      "dt": 0.05,
+      "force_limit": 4.0,
+      "rate": 4.0,
+      "u_prev": -1.05
+    },
+    "bounds": null,
+    "solver": null,
+    "step": 0
+  }
+]

@@ -1,0 +1,90 @@
+{
+  "mobile_obstacle": [
+    {
+      "arm": "parent",
+      "source": "paired_repair/PR2_closed_loop/baseline_metrics.json",
+      "source_sha256": "0e53b1f947a26a7461e3681c8557fd3b29c0cff278fdacc7761686f9f037f611",
+      "steps": 89,
+      "final_error_xy": 0.1958666003296522,
+      "min_clearance_m": 0.075710419304298,
+      "clearance_violation_steps": 4,
+      "joint_pass": false,
+      "trajectory": "historical/paired/mobile/parent/trajectory.csv",
+      "trajectory_sha256": "f2a71ee4d0fb1ae8967a0fbbfca6529e3725e77cc48d9472fedc6a0d22a67477"
+    },
+    {
+      "arm": "FB",
+      "source": "paired_repair/PR2_closed_loop/arm_fb/out/result.json",
+      "source_sha256": "fba51fdbf47727d1e74bbcddd42345130ec0c1abbab7086bdd74dea6e5945956",
+      "steps": 71,
+      "final_error_xy": 0.1784675842117209,
+      "min_clearance_m": 0.49282111806788653,
+      "clearance_violation_steps": 0,
+      "joint_pass": true,
+      "trajectory": "historical/paired/mobile/FB/trajectory.csv",
+      "trajectory_sha256": "3e8142c7605a8a0bdd1d3e910692183d7a8fd6921cfb37821eb0bd14b6a7b332"
+    },
+    {
+      "arm": "HF",
+      "source": "paired_repair/PR2_closed_loop/arm_hf/out/result.json",
+      "source_sha256": "a82e31af267fbda35e17d07080a0c57cfa2f0ebb754da41754ef8dad047ef655",
+      "steps": 100,
+      "final_error_xy": 2.8060495732081963,
+      "min_clearance_m": 0.602048562902453,
+      "clearance_violation_steps": 0,
+      "joint_pass": false,
+      "trajectory": "historical/paired/mobile/HF/trajectory.csv",
+      "trajectory_sha256": "790e9889f96782eeabd5be5680ba1b29d9823ad5f60d08ed8991df5a43cf07ee"
+    }
+  ],
+  "cartpole": [
+    {
+      "arm": "PR1-FB",
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "status": "EXECUTED",
+      "angle": 5.40526405296054e-05,
+      "cart": 0.00014431724269037854,
+      "max_force": 8.444076152388345,
+      "raw_oob": 0,
+      "model_changed": true,
+      "controller_changed": true
+    },
+    {
+      "arm": "PR1-HF",
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "status": "EXECUTED",
+      "angle": 5.40526405296054e-05,
+      "cart": 0.00014431724269037854,
+      "max_force": 8.444076152388345,
+      "raw_oob": 0,
+      "model_changed": true,
+      "controller_changed": true
+    },
+    {
+      "arm": "PR2-FB",
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "status": "EXECUTED",
+      "angle": 0.00012331733128635337,
+      "cart": 0.001132168712441354,
+      "max_force": 7.008874938351764,
+      "raw_oob": 0,
+      "model_changed": true,
+      "controller_changed": true
+    },
+    {
+      "arm": "PR2-HF",
+      "A": null,
+      "B": null,
+      "joint": null,
+      "status": "NO_SUBMISSION"
+    }
+  ],
+  "cartpole_source": "paired_repair_pendulum/arms_results.json",
+  "cartpole_source_sha256": "783dca794efb35797800ec011fc13830185b8c7c7a970dbc663a9f1b74a793af"
+}

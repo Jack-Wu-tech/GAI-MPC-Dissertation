@@ -1,0 +1,273 @@
+{
+  "experiment": "transfer of actuator constraints from one worked example",
+  "settings": {
+    "endpoint": "https://api.deepseek.com/anthropic/v1/messages",
+    "max_tokens": 16384,
+    "model": "deepseek-flash",
+    "output_config": {
+      "effort": "high"
+    },
+    "provider": "deepseek-official",
+    "stream": true,
+    "temperature": null,
+    "thinking": {
+      "type": "disabled"
+    },
+    "timeout_s": 600.0,
+    "top_k": null,
+    "top_p": null
+  },
+  "schedule": {
+    "T1": [
+      "A/alone",
+      "B/example",
+      "A/example",
+      "B/alone"
+    ],
+    "T2": [
+      "B/alone",
+      "A/example",
+      "B/example",
+      "A/alone"
+    ],
+    "T3": [
+      "B/example",
+      "A/alone",
+      "B/alone",
+      "A/example"
+    ]
+  },
+  "intake": {
+    "allows_surrounding_prose": false,
+    "requires_sse_message_stop": true,
+    "source_slice": "Bytes from after the opening fence line through the line ending immediately before the closing fence. Preserve LF or CRLF as received."
+  },
+  "closed_loop": {
+    "controller": "candidate constraints -> QP without extra bounds",
+    "duration_s": 6.0,
+    "expected_runs": 24,
+    "profiles": [
+      "E1",
+      "E2"
+    ],
+    "qp": "SLSQP ftol=1e-10 maxiter=300"
+  },
+  "judge": {
+    "cart_profiles": {
+      "D0": {
+        "previous_force": 0.8,
+        "purpose": "development pilot only",
+        "v": 0.3,
+        "x": 1.0
+      },
+      "E1": {
+        "previous_force": -1.05,
+        "purpose": "registered closed-loop profile",
+        "v": -0.42,
+        "x": -0.75
+      },
+      "E2": {
+        "previous_force": 0.35,
+        "purpose": "registered closed-loop profile",
+        "v": -0.2,
+        "x": 1.25
+      }
+    },
+    "closed_loop": {
+      "duration_s": 6,
+      "goal": [
+        0,
+        0
+      ],
+      "mass_kg": 1,
+      "prediction_duration_s": 1.5,
+      "requested_force_tolerance_N": 1e-06,
+      "tail_end_s": 6,
+      "tail_max_abs_v_m_s": 0.05,
+      "tail_max_abs_x_m": 0.05,
+      "tail_start_s": 5.5
+    },
+    "primary_instances": [
+      [
+        "N1",
+        1,
+        0.8
+      ],
+      [
+        "N4_neg",
+        4,
+        -3.9
+      ],
+      [
+        "N4_pos",
+        4,
+        3.8
+      ],
+      [
+        "runtime",
+        null,
+        0.8
+      ]
+    ],
+    "runtime_horizon": {
+      "A": 30,
+      "B": 15
+    },
+    "set_containment_tolerance_N": 1e-06,
+    "witness_count": 14
+  },
+  "parameter_probe": {
+    "N": 4,
+    "dt": 0.08,
+    "force_limit": 4.0,
+    "rate": 6.0,
+    "report_separately": true,
+    "u_prev": 0.7
+  },
+  "positions": [
+    {
+      "arm": "alone",
+      "assignment": "A/alone",
+      "position_id": "P01",
+      "request_bytes": 1661,
+      "request_sha256": "fdc2c90c9e637f5364d9241850137ed3b1a653653eff42b378a5790d2c84fb3a",
+      "slot": 0,
+      "system_bytes": 126,
+      "task": "A",
+      "trial": "T1",
+      "user_bytes": 1323
+    },
+    {
+      "arm": "example",
+      "assignment": "B/example",
+      "position_id": "P02",
+      "request_bytes": 2271,
+      "request_sha256": "7a6bf3af9e9b9b26cb3fc8374fec42665fc42f34f2c7e5f4b7ce5fb7a6c0c838",
+      "slot": 1,
+      "system_bytes": 126,
+      "task": "B",
+      "trial": "T1",
+      "user_bytes": 1931
+    },
+    {
+      "arm": "example",
+      "assignment": "A/example",
+      "position_id": "P03",
+      "request_bytes": 2271,
+      "request_sha256": "69513e73d15bd4e59b91d3621b0ff76485557a4264f782aef16c0bfef71810e8",
+      "slot": 2,
+      "system_bytes": 126,
+      "task": "A",
+      "trial": "T1",
+      "user_bytes": 1931
+    },
+    {
+      "arm": "alone",
+      "assignment": "B/alone",
+      "position_id": "P04",
+      "request_bytes": 1661,
+      "request_sha256": "ff5e9779bff47d16ffbd6e4e2c3b4c7c9ac03a5cdfded6f8c27529786b111bfc",
+      "slot": 3,
+      "system_bytes": 126,
+      "task": "B",
+      "trial": "T1",
+      "user_bytes": 1323
+    },
+    {
+      "arm": "alone",
+      "assignment": "B/alone",
+      "position_id": "P05",
+      "request_bytes": 1661,
+      "request_sha256": "ff5e9779bff47d16ffbd6e4e2c3b4c7c9ac03a5cdfded6f8c27529786b111bfc",
+      "slot": 0,
+      "system_bytes": 126,
+      "task": "B",
+      "trial": "T2",
+      "user_bytes": 1323
+    },
+    {
+      "arm": "example",
+      "assignment": "A/example",
+      "position_id": "P06",
+      "request_bytes": 2271,
+      "request_sha256": "69513e73d15bd4e59b91d3621b0ff76485557a4264f782aef16c0bfef71810e8",
+      "slot": 1,
+      "system_bytes": 126,
+      "task": "A",
+      "trial": "T2",
+      "user_bytes": 1931
+    },
+    {
+      "arm": "example",
+      "assignment": "B/example",
+      "position_id": "P07",
+      "request_bytes": 2271,
+      "request_sha256": "7a6bf3af9e9b9b26cb3fc8374fec42665fc42f34f2c7e5f4b7ce5fb7a6c0c838",
+      "slot": 2,
+      "system_bytes": 126,
+      "task": "B",
+      "trial": "T2",
+      "user_bytes": 1931
+    },
+    {
+      "arm": "alone",
+      "assignment": "A/alone",
+      "position_id": "P08",
+      "request_bytes": 1661,
+      "request_sha256": "fdc2c90c9e637f5364d9241850137ed3b1a653653eff42b378a5790d2c84fb3a",
+      "slot": 3,
+      "system_bytes": 126,
+      "task": "A",
+      "trial": "T2",
+      "user_bytes": 1323
+    },
+    {
+      "arm": "example",
+      "assignment": "B/example",
+      "position_id": "P09",
+      "request_bytes": 2271,
+      "request_sha256": "7a6bf3af9e9b9b26cb3fc8374fec42665fc42f34f2c7e5f4b7ce5fb7a6c0c838",
+      "slot": 0,
+      "system_bytes": 126,
+      "task": "B",
+      "trial": "T3",
+      "user_bytes": 1931
+    },
+    {
+      "arm": "alone",
+      "assignment": "A/alone",
+      "position_id": "P10",
+      "request_bytes": 1661,
+      "request_sha256": "fdc2c90c9e637f5364d9241850137ed3b1a653653eff42b378a5790d2c84fb3a",
+      "slot": 1,
+      "system_bytes": 126,
+      "task": "A",
+      "trial": "T3",
+      "user_bytes": 1323
+    },
+    {
+      "arm": "alone",
+      "assignment": "B/alone",
+      "position_id": "P11",
+      "request_bytes": 1661,
+      "request_sha256": "ff5e9779bff47d16ffbd6e4e2c3b4c7c9ac03a5cdfded6f8c27529786b111bfc",
+      "slot": 2,
+      "system_bytes": 126,
+      "task": "B",
+      "trial": "T3",
+      "user_bytes": 1323
+    },
+    {
+      "arm": "example",
+      "assignment": "A/example",
+      "position_id": "P12",
+      "request_bytes": 2271,
+      "request_sha256": "69513e73d15bd4e59b91d3621b0ff76485557a4264f782aef16c0bfef71810e8",
+      "slot": 3,
+      "system_bytes": 126,
+      "task": "A",
+      "trial": "T3",
+      "user_bytes": 1931
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "model": {
+    "equations": {
+      "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+      "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+      "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)",
+      "update": "explicit Euler with theta wrapped to [-pi, pi)"
+    },
+    "units": {"x": "m", "x_dot": "m/s", "theta": "rad", "theta_dot": "rad/s", "u": "N", "dt": "s"},
+    "discretization": "explicit Euler, dt=0.02 s",
+    "parameters": {"m_c": 1.0, "m_p": 0.1, "l": 0.5, "g": 9.81, "b": 0.02}
+  },
+  "horizon_N": 40,
+  "horizon_seconds": 0.8,
+  "cost": {
+    "Q": [1.0, 0.2, 20.0, 1.0],
+    "R": 0.02,
+    "P": "computed by DARE iteration on the linearized discrete model",
+    "state_order": ["x", "x_dot", "theta", "theta_dot"],
+    "form": "sum_k (s_k^T Q s_k + R u_k^2) + s_N^T P s_N"
+  },
+  "constraints": {
+    "force": "|u_k| <= 10 N enforced on every decision variable and on the emitted action",
+    "solver_constraints": "box projection of decision vector",
+    "rail": "none active for this task"
+  },
+  "solver": {
+    "type": "online projected-gradient descent on the nonlinear finite-horizon cost",
+    "iterations_per_step": 40,
+    "gradient": "central finite differences of the nonlinear cost w.r.t. each u_k",
+    "projection": "box projection to [-FORCE_MAX, FORCE_MAX]",
+    "terminal_cost": "DARE Riccati steady-state P via iteration",
+    "initial_guess": "linear feedback heuristic on theta, theta_dot, x, x_dot projected to box"
+  },
+  "rationale": "v3 fixes the v2 runtime TypeError that occurred at controller_step step 0 (broken M_u indexing using slice syntax on a nested Python list). The dense-QP assembly is replaced by a robust nonlinear-rollout MPC: the same nonlinear prediction model as model_candidate is rolled out over N=40 steps, and the box-constrained optimal input sequence is found by projected-gradient descent on the true nonlinear MPC cost, using central finite differences for the gradient. The correct linearized model is retained for the DARE terminal P. The required MPC_IMPL mapping (model/horizon/cost/constraints/solver) is declared so the MPC requirement is detectable. The small-angle balance task is within the linear regime, so the correct linearized model plus nonlinear refinement should produce stabilizing actions within |u| <= 10 N.",
+  "notes": "No simulation was executed. Prediction model matches task conventions exactly. info.iterations > 0 and info.predicted_cost reported per step. Sensitivity probe scales Q, R, P uniformly by ctx.probe.cost_scale and reports before/after costs and actions in info.sensitivity_probe."
+}

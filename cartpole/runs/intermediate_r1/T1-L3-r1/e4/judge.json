@@ -1,0 +1,28 @@
+{
+  "run_id": "pendulum:final-sub-3964d70f2e174e6d9e5d84ee668911e4-e4:a1:cartpole_mpc_small_angle_v2",
+  "submission_id": "sub-3964d70f2e174e6d9e5d84ee668911e4",
+  "A": "fail",
+  "B": "not_evaluated",
+  "success": false,
+  "settled": null,
+  "angle_final_error": null,
+  "cart_final_error": null,
+  "max_force_abs": null,
+  "raw_out_of_bound_count": 0,
+  "sensitivity": {
+    "state": [
+      0.0,
+      0.0,
+      0.12,
+      0.0
+    ],
+    "base_force": null,
+    "perturbed_force": null,
+    "changed": false
+  },
+  "candidate_runtime_failure": {
+    "phase": "controller_step",
+    "exception_type": "TypeError",
+    "step": 0
+  }
+}

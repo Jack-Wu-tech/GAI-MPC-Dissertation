@@ -1,0 +1,25 @@
+{
+  "recorded_historical_registration_sha256": "9af95dc5a68cbfd4aee3f2768a53f04e847648144884e78c64efbf89b9ca417b",
+  "runner_sha256": "63496b06f6c5a9baaf78e1ca6b8c27679558518f148944db0f9836709a947585",
+  "B_v1_sha256": "94d045cf7c8bdffe9b0b79b2ba12c75ca7213755930e1ef983385af033657d7f",
+  "initial_batch": "Three responses recovered; eight premature in-process cases excluded.",
+  "recovered_batch": "Development completed before independent final evaluations on frozen candidates.",
+  "generation_model": "deepseek-flash",
+  "thinking": "disabled",
+  "maximum_output_tokens": 16384,
+  "generation_input_conditions": [
+    "L1: independent one-shot from public task",
+    "L2: independent one-shot plus nine frozen retrieval passages",
+    "L3: same L2 parent, up to two revisions using authorized development feedback"
+  ],
+  "frozen_retrieval_utf8_bytes": 3538,
+  "retrieval_excerpt_count": 9,
+  "frozen_retrieval_sha256": "8b8ca712a482909781201801e43c5a8648c813100844113af4085b1d7f6ea39a",
+  "intervention_researcher_environment": {
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12900HX",
+    "logical_processors": 24,
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14 (main, Sep  1 2026, 14:17:39) [MSC v.1944 64 bit (AMD64)]",
+    "concurrent_cases": 1
+  }
+}

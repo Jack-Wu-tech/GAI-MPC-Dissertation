@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_euler_v1",
+  "controller_id": "cartpole_mpc_small_angle_v3",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "Revision v3 addresses the parent's observed development failures: (1) added the required MPC_IMPL mapping with keys model/horizon/cost/constraints/solver so the MPC requirement is detectable; (2) fixed the controller_step step 0 TypeError caused by broken M_u slice indexing in the dense-QP assembly — replaced the fragile dense-QP path with a robust nonlinear-rollout MPC that uses the same prediction model as model_candidate and optimizes the box-constrained finite-horizon cost via projected-gradient descent with central finite-difference gradients; (3) retained the correct linearization (v2 fix) and DARE terminal P. Force envelope |u| <= 10 is enforced on every decision variable and on the emitted action. info.iterations > 0 and info.predicted_cost are reported per step. Sensitivity probe scales Q, R, and P uniformly by ctx.probe.cost_scale and records before/after costs and actions in info.sensitivity_probe. No simulation or tests were run."
+}

@@ -1,0 +1,157 @@
+{
+  "schema_version": "pendulum-run/1",
+  "run_id": "pendulum:final-sub-a4d93146cf5c49068ab8204b2fb78000-e1:a1:cartpole_mpc_linearized_qp_v2",
+  "submission_id": "sub-a4d93146cf5c49068ab8204b2fb78000",
+  "task_id": "small_angle_balance",
+  "group": "final-sub-a4d93146cf5c49068ab8204b2fb78000-e1",
+  "task_sha256": "a5de52cd476a1cb83c360f2db500783e875e53a8258dab6c217250c09f2b3351",
+  "runner_sha256": "63496b06f6c5a9baaf78e1ca6b8c27679558518f148944db0f9836709a947585",
+  "validator_sha256": "94d045cf7c8bdffe9b0b79b2ba12c75ca7213755930e1ef983385af033657d7f",
+  "attempt": 1,
+  "note": "",
+  "candidate": {
+    "model_id": "single_cart_pole_explicit_euler_v1",
+    "controller_id": "cartpole_mpc_linearized_qp_v2",
+    "model_sha256": "294341a0ac8f093162c30e70cf26845f05ddcf66cf11f5a04d4e18d09ee4be83",
+    "controller_sha256": "4bfc6da2e180758ab05c219a4db88cd4115e2a9e55ca5945fa80c5a5e3b8be74"
+  },
+  "acceptance": {
+    "A_control_task": {
+      "verdict": "fail",
+      "metrics": {
+        "steps": 250,
+        "success": false,
+        "simulation_stable": false,
+        "solver_ok": true,
+        "solver_failure_count": 0,
+        "solver_failed_count": 0,
+        "solver_status_counts": {
+          "projected_gradient_converged_or_maxiter": 250
+        },
+        "upright_success": false,
+        "cart_position_success": false,
+        "settled": false,
+        "settling_time": null,
+        "angle_final_error": 1.0364545989633864,
+        "cart_final_error": 91.60006695604348,
+        "final_error_xy": 91.60006695604348,
+        "final_error_theta": 1.0364545989633864,
+        "final_theta_dot_abs": 14.27568853899252,
+        "final_x_dot_abs": 38.499807513237556,
+        "angle_iae": 7.030155726208461,
+        "angle_ise": 14.131272610120046,
+        "cart_iae": 148.48822385902656,
+        "cart_ise": 8151.574989857655,
+        "max_angle_abs": 3.102218885471386,
+        "max_cart_abs": 91.60006695604348,
+        "max_force_abs": 10.0,
+        "input_constraint_satisfied": true,
+        "rail_constraint_required": false,
+        "rail_constraint_satisfied": null,
+        "rail_limit": null,
+        "input_violation_count": 0,
+        "rail_violation_count": 0,
+        "control_limit_violation_count": 0,
+        "saturation_count": 0,
+        "saturation_ratio": 0.0,
+        "total_constraint_violations": 0
+      },
+      "raw_out_of_bound_count": 0,
+      "solve_fail_count": 0
+    },
+    "B_mpc_implementation": {
+      "verdict": "fail",
+      "declared_ok": true,
+      "declared_reasons": [],
+      "mpc_impl": {
+        "model": {
+          "equations": {
+            "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+            "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+            "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)",
+            "linearization": "small-angle about theta=0, forward-Euler discretization; Ad = I + dt*A_c, Bd = dt*B_c",
+            "euler_update": [
+              "x <- x + dt*x_dot",
+              "x_dot <- x_dot + dt*x_ddot",
+              "theta <- wrap_to_pi(theta + dt*theta_dot)",
+              "theta_dot <- theta_dot + dt*theta_ddot"
+            ]
+          },
+          "parameters": {
+            "m_c": 1.0,
+            "m_p": 0.1,
+            "l": 0.5,
+            "g": 9.81,
+            "b": 0.02,
+            "dt": 0.02
+          },
+          "discretization": "explicit_euler_dt_0.02",
+          "force_clamp_N": 10.0
+        },
+        "horizon": 25,
+        "cost": {
+          "stage": "z_k^T Q z_k + R u_k^2 with z = [x, x_dot, theta, theta_dot]",
+          "terminal": "z_N^T (Q + P) z_N with P = P_TERM_SCALE*Q",
+          "Q_diag": [
+            8.0,
+            1.0,
+            60.0,
+            4.0
+          ],
+          "R": 0.5,
+          "terminal_scale": 4.0,
+          "targets": {
+            "x": 0.0,
+            "x_dot": 0.0,
+            "theta": 0.0,
+            "theta_dot": 0.0
+          }
+        },
+        "constraints": [
+          "|u_k| <= 10 N for all k in horizon (box)",
+          "requested action clamped to [-10, 10] N"
+        ],
+        "solver": {
+          "type": "condensed QP, projected gradient with fixed step 1/max-row-sum(|H|)",
+          "iterations_per_step": 80,
+          "gradient_tol": 1e-09,
+          "deterministic": true,
+          "linearization": "upright small-angle forward-Euler"
+        }
+      },
+      "trace_evidence": {
+        "online_steps": 0,
+        "offline_steps": 0,
+        "ok": false
+      },
+      "protocol_errors": [],
+      "sensitivity_probe": {
+        "state": [
+          0.0,
+          0.0,
+          0.12,
+          0.0
+        ],
+        "base_force": -2.7813079333814175,
+        "perturbed_force": -2.7813079333814206,
+        "changed": false
+      }
+    }
+  },
+  "status_counts": {
+    "projected_gradient_converged_or_maxiter": 250
+  },
+  "elapsed_s": 2.165,
+  "trajectory": {
+    "file": "trajectory.csv",
+    "sha256": "d4ce945dfffc60c4645e9d9d775b26246f55115206638eb3ae85dbacf85f05fd",
+    "steps": 250
+  },
+  "controller_step_ms": {
+    "observations": 250,
+    "median": 8.032799989450723,
+    "max": 11.753200000384822,
+    "sampling_period_ms": 20.0,
+    "above_sampling_period": 0
+  }
+}

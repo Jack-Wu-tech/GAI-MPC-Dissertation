@@ -1,0 +1,1 @@
+You are implementing one component of a sampled-data model predictive controller. Respond in the requested submission format.

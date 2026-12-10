@@ -1,0 +1,23 @@
+{
+  "run_id": "pendulum:final-sub-64f0f202db5d42aab2dd192401980733-e1:a1:single_cart_pole_nonlinear_mpc_v2",
+  "submission_id": "sub-64f0f202db5d42aab2dd192401980733",
+  "A": "pass",
+  "B": "fail",
+  "success": true,
+  "settled": true,
+  "angle_final_error": 0.014050851274752129,
+  "cart_final_error": 0.11458327130586518,
+  "max_force_abs": 4.745741893430859,
+  "raw_out_of_bound_count": 0,
+  "sensitivity": {
+    "state": [
+      0.0,
+      0.0,
+      0.12,
+      0.0
+    ],
+    "base_force": 4.3498229716296155,
+    "perturbed_force": 4.046332830982468,
+    "changed": true
+  }
+}

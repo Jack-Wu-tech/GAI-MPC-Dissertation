@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_explicit_euler_v1",
+  "controller_id": "single_cart_pole_nonlinear_mpc_v1",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "Deliverable is a finite-horizon nonlinear MPC with N=40, quadratic stage+terminal cost, hard force bound |u|<=10 N enforced by per-step projection, and an online iterative-shooting projected-gradient solver (6 iterations, central finite-difference gradients, warm-started across control steps). The first plan entry is applied each control step. A sensitivity probe is implemented: when ctx.probe.cost_scale = c > 0 is present, the cost is uniformly scaled by c during optimization and both baseline and scaled costs are reported under info.sensitivity_probe; a uniform positive scaling does not change the argmin and thus may leave the first action unchanged, as permitted. info.evidence fields per step include iterations (>0) and predicted_cost, satisfying the evidence requirement. No external dependencies or tools were used; no simulation was run."
+}

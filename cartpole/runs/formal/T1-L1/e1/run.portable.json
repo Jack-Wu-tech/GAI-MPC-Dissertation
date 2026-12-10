@@ -1,0 +1,104 @@
+{
+  "schema_version": "pendulum-run/1",
+  "run_id": "pendulum:final-sub-b3db6387cc9e481ab6e1080fbb96fc0f-e1:a1:cart_pole_mpc_linearized_v1",
+  "submission_id": "sub-b3db6387cc9e481ab6e1080fbb96fc0f",
+  "task_id": "small_angle_balance",
+  "group": "final-sub-b3db6387cc9e481ab6e1080fbb96fc0f-e1",
+  "task_sha256": "a5de52cd476a1cb83c360f2db500783e875e53a8258dab6c217250c09f2b3351",
+  "runner_sha256": "63496b06f6c5a9baaf78e1ca6b8c27679558518f148944db0f9836709a947585",
+  "validator_sha256": "94d045cf7c8bdffe9b0b79b2ba12c75ca7213755930e1ef983385af033657d7f",
+  "attempt": 1,
+  "note": "",
+  "candidate": {
+    "model_id": "single_cart_pole_euler_v1",
+    "controller_id": "cart_pole_mpc_linearized_v1",
+    "model_sha256": "6bcc7430f08514a6d46d1845f50883903af3a8dbb2b20548d13f205d64a61641",
+    "controller_sha256": "4c21719a63144ace7a5c2a1a3191db9fab6cb6c761af8a09a0f0831ab55ac4b1"
+  },
+  "acceptance": {
+    "A_control_task": {
+      "verdict": "fail",
+      "metrics": {
+        "steps": 250,
+        "success": false,
+        "simulation_stable": true,
+        "solver_ok": true,
+        "solver_failure_count": 0,
+        "solver_failed_count": 0,
+        "solver_status_counts": {
+          "ok": 250
+        },
+        "upright_success": true,
+        "cart_position_success": false,
+        "settled": false,
+        "settling_time": null,
+        "angle_final_error": 0.016152006855682476,
+        "cart_final_error": 1.6540455507721257,
+        "final_error_xy": 1.6540455507721257,
+        "final_error_theta": 0.016152006855682476,
+        "final_theta_dot_abs": 0.005327594129734502,
+        "final_x_dot_abs": 0.5663597952171977,
+        "angle_iae": 0.05675454450267412,
+        "angle_ise": 0.0012640192636927592,
+        "cart_iae": 3.4426580332112957,
+        "cart_ise": 3.461343886375468,
+        "max_angle_abs": 0.08,
+        "max_cart_abs": 1.6540455507721257,
+        "max_force_abs": 10.0,
+        "input_constraint_satisfied": true,
+        "rail_constraint_required": false,
+        "rail_constraint_satisfied": null,
+        "rail_limit": null,
+        "input_violation_count": 0,
+        "rail_violation_count": 0,
+        "control_limit_violation_count": 0,
+        "saturation_count": 0,
+        "saturation_ratio": 0.0,
+        "total_constraint_violations": 0
+      },
+      "raw_out_of_bound_count": 0,
+      "solve_fail_count": 0
+    },
+    "B_mpc_implementation": {
+      "verdict": "fail",
+      "declared_ok": false,
+      "declared_reasons": [
+        "no MPC_IMPL declaration"
+      ],
+      "mpc_impl": {},
+      "trace_evidence": {
+        "online_steps": 0,
+        "offline_steps": 0,
+        "ok": false
+      },
+      "protocol_errors": [],
+      "sensitivity_probe": {
+        "state": [
+          0.0,
+          0.0,
+          0.12,
+          0.0
+        ],
+        "base_force": 10.0,
+        "perturbed_force": 10.0,
+        "changed": false
+      }
+    }
+  },
+  "status_counts": {
+    "ok": 250
+  },
+  "elapsed_s": 0.354,
+  "trajectory": {
+    "file": "trajectory.csv",
+    "sha256": "ffc23747d2c8a8d80674d390387c1f51ebdfe285d798677ddf53ab697c6f64df",
+    "steps": 250
+  },
+  "controller_step_ms": {
+    "observations": 250,
+    "median": 1.3745499891228974,
+    "max": 1.7633999814279377,
+    "sampling_period_ms": 20.0,
+    "above_sampling_period": 0
+  }
+}

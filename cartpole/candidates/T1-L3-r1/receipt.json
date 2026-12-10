@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_euler_v1",
+  "controller_id": "cartpole_mpc_small_angle_v2",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "Revision v2 addresses development failures A and B of the parent. Fixes: (1) corrected linearization signs for theta dynamics in the QP model; (2) replaced the finite-difference projected-gradient with a Hessian-based projected-gradient QP using a DARE-computed terminal P; (3) longer horizon N=40 and re-tuned Q/R. Force box |u|<=10 enforced on every decision variable and on the emitted action. Sensitivity probe scales Q, R, and P uniformly by ctx.probe.cost_scale and reports before/after costs and weights in info.sensitivity_probe. Evidence includes info.iterations>0 and info.predicted_cost per step. No simulation or tests were run."
+}

@@ -1,0 +1,36 @@
+{
+  "name": "single_obstacle",
+  "dt": 0.1,
+  "horizon_steps": 100,
+  "description": "Reach the same goal while avoiding one obstacle on the direct path.",
+  "difficulty": "intermediate",
+  "tags": [
+    "obstacle_avoidance",
+    "safety_margin",
+    "point_to_point"
+  ],
+  "expected_behavior": "The trajectory should bend around the obstacle, keep clearance, and still converge near the goal.",
+  "start": {
+    "x": 0.0,
+    "y": 0.0,
+    "theta": 0.0,
+    "v": 0.0
+  },
+  "goal": {
+    "x": 5.0,
+    "y": 3.0,
+    "theta": 0.0
+  },
+  "obstacles": [
+    {
+      "x": 2.5,
+      "y": 1.5,
+      "r": 0.5
+    }
+  ],
+  "success_criteria": {
+    "required_clearance": 0.1,
+    "final_error_xy_max": 0.25
+  },
+  "frozen_note": "Task-side frozen criteria for the four-group single_obstacle round: clearance 0.10 m (point robot, r_robot=0), final XY tolerance 0.25 m; 0.20 m is early-termination only."
+}

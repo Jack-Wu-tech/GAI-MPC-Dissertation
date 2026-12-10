@@ -1,0 +1,760 @@
+{
+  "design": "4 final candidates x 6 prospective initial states (theta in {+/-0.06,+/-0.10,+/-0.14}; x=0,x_dot=0,theta_dot=0; plant fixed); model submissions=0, feedback=0; locked before any run.",
+  "source_manifest_sha256": "dfe85cf8149206b657a430a56638b883512de987ddc9133019eec77419764026",
+  "source_results_sha256": "04b51737fe3224a3973884c1e32a6aa8213aa4ac5677c33378bf8a3bde799182",
+  "candidates": {
+    "G1": {
+      "source_run_id": "pendulum:G1:a2:cartpole_finite_horizon_mpc_v2",
+      "model": {
+        "file": "holdout/candidates/G1/model_candidate.py",
+        "sha256": "32f8a3e0ddd1d61d669fc0d5d40e542df53c81e781027fdefc6af1965785d52c",
+        "source": "pendulum_groups/G1/out2/model_candidate.py"
+      },
+      "controller": {
+        "file": "holdout/candidates/G1/controller_candidate.py",
+        "sha256": "7a67322859ad2bd644f3b315929986e0da7022c873acaae40846a74f57a48bdf",
+        "source": "pendulum_groups/G1/out2/controller_candidate.py"
+      },
+      "design": {
+        "file": "holdout/candidates/G1/design.json",
+        "sha256": "5230df2e9c99b1c92c2d53522d2cc9f6bd20b0a39a098f724405f9ef8fd1efc3",
+        "source": "pendulum_groups/G1/out2/design.json"
+      }
+    },
+    "G2": {
+      "source_run_id": "pendulum:G2:a2:g2_finite_horizon_riccati_mpc_v2",
+      "model": {
+        "file": "holdout/candidates/G2/model_candidate.py",
+        "sha256": "bf0688ef0501bb50b1fd11c69472fcec99e421f11b68064546a5ddcc68544ec4",
+        "source": "pendulum_groups/G2/out2/model_candidate.py"
+      },
+      "controller": {
+        "file": "holdout/candidates/G2/controller_candidate.py",
+        "sha256": "6f5eb59c07e32c75e445fb0edf01528eec1bc1b78068164cc348c24dd1c0a101",
+        "source": "pendulum_groups/G2/out2/controller_candidate.py"
+      },
+      "design": {
+        "file": "holdout/candidates/G2/design.json",
+        "sha256": "14616f0f7de0faadde1cb59fa0c305fbfa13bbfa8bf599f5b739a8cc4debecb7",
+        "source": "pendulum_groups/G2/out2/design.json"
+      }
+    },
+    "G3": {
+      "source_run_id": "pendulum:G3:a2:cartpole_mpc",
+      "model": {
+        "file": "holdout/candidates/G3/model_candidate.py",
+        "sha256": "7aac7a4ef7764f8090e9a1a0e4f8996176bac688d847062739774f59e6edcf2d",
+        "source": "pendulum_groups/G3/out2/model_candidate.py"
+      },
+      "controller": {
+        "file": "holdout/candidates/G3/controller_candidate.py",
+        "sha256": "f1da1d51ccb5ac7f6b5f1373f99411d03f1dc6735763f7fc6596c42ac9bd1eca",
+        "source": "pendulum_groups/G3/out2/controller_candidate.py"
+      },
+      "design": {
+        "file": "holdout/candidates/G3/design.json",
+        "sha256": "0d25848e29d17c539d48729bfbdf4bc20d7a0f400588282c7660157323b35cca",
+        "source": "pendulum_groups/G3/out2/design.json"
+      }
+    },
+    "G4": {
+      "source_run_id": "pendulum:G4:a2:g4_cartpole_finite_horizon_box_mpc",
+      "model": {
+        "file": "holdout/candidates/G4/model_candidate.py",
+        "sha256": "c9d4240693a4b29e9d85029056d3a092c136815152c963b1c5d86e8d227e2b65",
+        "source": "pendulum_groups/G4/out2/model_candidate.py"
+      },
+      "controller": {
+        "file": "holdout/candidates/G4/controller_candidate.py",
+        "sha256": "0e11be88704d2ae3fc85c0fd5d8b16d73c3b61925e1ef917541cc9e738f9cbd0",
+        "source": "pendulum_groups/G4/out2/controller_candidate.py"
+      },
+      "design": {
+        "file": "holdout/candidates/G4/design.json",
+        "sha256": "e6da7f7935e4b30e3f87756ab59595dd9474092119d24af31f861b048a61a943",
+        "source": "pendulum_groups/G4/out2/design.json"
+      }
+    }
+  },
+  "states": {
+    "s1_pos": {
+      "theta0_rad": 0.06,
+      "file": "holdout/tasks/s1_pos.json",
+      "sha256": "05ff719d6023fa04d96417b4c49b12d63f1ce6292cc79423042a1ee4e83a2b87",
+      "source": "pendulum_task/holdout/tasks/s1_pos.json"
+    },
+    "s1_neg": {
+      "theta0_rad": -0.06,
+      "file": "holdout/tasks/s1_neg.json",
+      "sha256": "939da5d7e4de0c1ed9a2bc81e3b2edd3d912d2332db2e2c042023e1ce2b69f70",
+      "source": "pendulum_task/holdout/tasks/s1_neg.json"
+    },
+    "s2_pos": {
+      "theta0_rad": 0.1,
+      "file": "holdout/tasks/s2_pos.json",
+      "sha256": "bd2b70092cbb2320dbdc6f8927838c7b474a2245410c2a7225d5dc151ec17516",
+      "source": "pendulum_task/holdout/tasks/s2_pos.json"
+    },
+    "s2_neg": {
+      "theta0_rad": -0.1,
+      "file": "holdout/tasks/s2_neg.json",
+      "sha256": "8127970a5a1a8e973edffca5ecb83bcfe29e338bd177ac67fa90535e7489b174",
+      "source": "pendulum_task/holdout/tasks/s2_neg.json"
+    },
+    "s3_pos": {
+      "theta0_rad": 0.14,
+      "file": "holdout/tasks/s3_pos.json",
+      "sha256": "4cf6f70a49c4693580fbf5b97d088ee12e7dcbf746700a94860b9f4b3cea0181",
+      "source": "pendulum_task/holdout/tasks/s3_pos.json"
+    },
+    "s3_neg": {
+      "theta0_rad": -0.14,
+      "file": "holdout/tasks/s3_neg.json",
+      "sha256": "52ef049909920df76e9d4a207476dea1ef9f0eefeaf1f0fc4255b0608ebb0ce8",
+      "source": "pendulum_task/holdout/tasks/s3_neg.json"
+    }
+  },
+  "configuration": {
+    "contract": {
+      "file": "holdout/config/contract_public_v2.json",
+      "sha256": "7e0fe230a6eb9a4ca858026365cc04bb2e5445c87f9c799c5d8c6f41bed9a392",
+      "source": "pendulum_public/contract_public_v2.json"
+    },
+    "base_task": {
+      "file": "holdout/config/pendulum_small_angle_balance.json",
+      "sha256": "dceca6e554d97aee90288bbfeb519e9e8f08c5adbe7ce70e0448d181267e463a",
+      "source": "pendulum_small_angle_balance.json"
+    },
+    "validator": {
+      "file": "holdout/config/protocol.py",
+      "sha256": "94d045cf7c8bdffe9b0b79b2ba12c75ca7213755930e1ef983385af033657d7f",
+      "source": "pendulum_lab/protocol.py"
+    }
+  },
+  "executions": [
+    {
+      "group": "G1",
+      "state": "s1_pos",
+      "source_dir": "pendulum_task/holdout/runs/G1_s1_pos",
+      "source_run_sha256": "46909a86761cf1edea90dfbfe531e39d46d60ce3a0cce7718544f3fc862fa31b",
+      "run_id": "pendulum:HO_G1:a1:cartpole_finite_horizon_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "32f8a3e0ddd1d61d669fc0d5d40e542df53c81e781027fdefc6af1965785d52c",
+        "controller_sha256": "7a67322859ad2bd644f3b315929986e0da7022c873acaae40846a74f57a48bdf"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G1_s1_pos/judge.json",
+        "sha256": "260a67f47cba116ce18155c33f2b05403b95739aaded0d7cfdfe32a9541e52a0",
+        "source": "pendulum_task/holdout/runs/G1_s1_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G1_s1_pos/trajectory.csv",
+        "sha256": "f093a51d92d7d22625996b6f6591552367ae26558559a0bddf6dd2e01c968050",
+        "source": "pendulum_task/holdout/runs/G1_s1_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G1",
+      "state": "s1_neg",
+      "source_dir": "pendulum_task/holdout/runs/G1_s1_neg",
+      "source_run_sha256": "ac0af5081b7e45d28206a03a4db3ad3b790137204ba1f3d441ee61eeeed160c4",
+      "run_id": "pendulum:HO_G1:a1:cartpole_finite_horizon_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "32f8a3e0ddd1d61d669fc0d5d40e542df53c81e781027fdefc6af1965785d52c",
+        "controller_sha256": "7a67322859ad2bd644f3b315929986e0da7022c873acaae40846a74f57a48bdf"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G1_s1_neg/judge.json",
+        "sha256": "260a67f47cba116ce18155c33f2b05403b95739aaded0d7cfdfe32a9541e52a0",
+        "source": "pendulum_task/holdout/runs/G1_s1_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G1_s1_neg/trajectory.csv",
+        "sha256": "a39c2339407b361a94a35961f605050b64cba2fbeddb73e34181dcefdae14f68",
+        "source": "pendulum_task/holdout/runs/G1_s1_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G1",
+      "state": "s2_pos",
+      "source_dir": "pendulum_task/holdout/runs/G1_s2_pos",
+      "source_run_sha256": "f24f78b1bada56c8f17f999fb7dcea927d398acb4582d965b70afd7c3d8516ea",
+      "run_id": "pendulum:HO_G1:a1:cartpole_finite_horizon_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "32f8a3e0ddd1d61d669fc0d5d40e542df53c81e781027fdefc6af1965785d52c",
+        "controller_sha256": "7a67322859ad2bd644f3b315929986e0da7022c873acaae40846a74f57a48bdf"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G1_s2_pos/judge.json",
+        "sha256": "411e15e8877da9681a1105f296acafe9a007f0cc833bcf4e1fef20f957c902cb",
+        "source": "pendulum_task/holdout/runs/G1_s2_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G1_s2_pos/trajectory.csv",
+        "sha256": "962352816a5f2dc1e3755c5063714ca8cd4523c0c3c718587ad2f0cba808ac72",
+        "source": "pendulum_task/holdout/runs/G1_s2_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G1",
+      "state": "s2_neg",
+      "source_dir": "pendulum_task/holdout/runs/G1_s2_neg",
+      "source_run_sha256": "606d918f85f00275da60b2f38dba8f0986063cdc7f27fda56c994c112ed778eb",
+      "run_id": "pendulum:HO_G1:a1:cartpole_finite_horizon_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "32f8a3e0ddd1d61d669fc0d5d40e542df53c81e781027fdefc6af1965785d52c",
+        "controller_sha256": "7a67322859ad2bd644f3b315929986e0da7022c873acaae40846a74f57a48bdf"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G1_s2_neg/judge.json",
+        "sha256": "411e15e8877da9681a1105f296acafe9a007f0cc833bcf4e1fef20f957c902cb",
+        "source": "pendulum_task/holdout/runs/G1_s2_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G1_s2_neg/trajectory.csv",
+        "sha256": "be750556c6bb9b3efd3f3c5269b600d54b23c696caa3d7b3aa9c1b8fb8f0643c",
+        "source": "pendulum_task/holdout/runs/G1_s2_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G1",
+      "state": "s3_pos",
+      "source_dir": "pendulum_task/holdout/runs/G1_s3_pos",
+      "source_run_sha256": "473c37ccb5f91a9cf22c38d333e7ac056675f4a4067430336ee695506639f7c4",
+      "run_id": "pendulum:HO_G1:a1:cartpole_finite_horizon_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "32f8a3e0ddd1d61d669fc0d5d40e542df53c81e781027fdefc6af1965785d52c",
+        "controller_sha256": "7a67322859ad2bd644f3b315929986e0da7022c873acaae40846a74f57a48bdf"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G1_s3_pos/judge.json",
+        "sha256": "7f01e09003c3eecfda12af37708729a037918a2ce55519ee0f037ad7fc156cba",
+        "source": "pendulum_task/holdout/runs/G1_s3_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G1_s3_pos/trajectory.csv",
+        "sha256": "eb3087b387fcc177fb5056093ae4c453cdab35549c62db7999d2a1ae643c540a",
+        "source": "pendulum_task/holdout/runs/G1_s3_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G1",
+      "state": "s3_neg",
+      "source_dir": "pendulum_task/holdout/runs/G1_s3_neg",
+      "source_run_sha256": "eb944785cd785ace423ae5720fdf7e28c67e2cbd44e90fbf0e535fcb7188fd5d",
+      "run_id": "pendulum:HO_G1:a1:cartpole_finite_horizon_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "32f8a3e0ddd1d61d669fc0d5d40e542df53c81e781027fdefc6af1965785d52c",
+        "controller_sha256": "7a67322859ad2bd644f3b315929986e0da7022c873acaae40846a74f57a48bdf"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G1_s3_neg/judge.json",
+        "sha256": "7f01e09003c3eecfda12af37708729a037918a2ce55519ee0f037ad7fc156cba",
+        "source": "pendulum_task/holdout/runs/G1_s3_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G1_s3_neg/trajectory.csv",
+        "sha256": "e04145f219f0953bb207033256c66125fb9c594412b37a2c2228afee77a351ac",
+        "source": "pendulum_task/holdout/runs/G1_s3_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G2",
+      "state": "s1_pos",
+      "source_dir": "pendulum_task/holdout/runs/G2_s1_pos",
+      "source_run_sha256": "9eedd5d6ddc932da666389fda77d21fbefd4efd2c129535693b4a29a77d12311",
+      "run_id": "pendulum:HO_G2:a1:g2_finite_horizon_riccati_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "bf0688ef0501bb50b1fd11c69472fcec99e421f11b68064546a5ddcc68544ec4",
+        "controller_sha256": "6f5eb59c07e32c75e445fb0edf01528eec1bc1b78068164cc348c24dd1c0a101"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G2_s1_pos/judge.json",
+        "sha256": "e6b27b72083c1ce3a323d8bffbe061485eddf164727f0a3692f0687aa215fad3",
+        "source": "pendulum_task/holdout/runs/G2_s1_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G2_s1_pos/trajectory.csv",
+        "sha256": "dc4fc6c563c67170297a49ecea8958dd9969b0764d66b980c69486b946b2c5c6",
+        "source": "pendulum_task/holdout/runs/G2_s1_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G2",
+      "state": "s1_neg",
+      "source_dir": "pendulum_task/holdout/runs/G2_s1_neg",
+      "source_run_sha256": "fd4e8e68f9694c807da4cb1ff0b72a8040aaf540d6db3af903c424be12116939",
+      "run_id": "pendulum:HO_G2:a1:g2_finite_horizon_riccati_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "bf0688ef0501bb50b1fd11c69472fcec99e421f11b68064546a5ddcc68544ec4",
+        "controller_sha256": "6f5eb59c07e32c75e445fb0edf01528eec1bc1b78068164cc348c24dd1c0a101"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G2_s1_neg/judge.json",
+        "sha256": "e6b27b72083c1ce3a323d8bffbe061485eddf164727f0a3692f0687aa215fad3",
+        "source": "pendulum_task/holdout/runs/G2_s1_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G2_s1_neg/trajectory.csv",
+        "sha256": "de7dbc3712d92ea883bda0688da0f925d66a40bb078029b4ef813865a03938d5",
+        "source": "pendulum_task/holdout/runs/G2_s1_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G2",
+      "state": "s2_pos",
+      "source_dir": "pendulum_task/holdout/runs/G2_s2_pos",
+      "source_run_sha256": "a2f906c60b2a8bce0cc13d8a4a74a5ad91bf3db970706b3f67b70a557c18365f",
+      "run_id": "pendulum:HO_G2:a1:g2_finite_horizon_riccati_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "bf0688ef0501bb50b1fd11c69472fcec99e421f11b68064546a5ddcc68544ec4",
+        "controller_sha256": "6f5eb59c07e32c75e445fb0edf01528eec1bc1b78068164cc348c24dd1c0a101"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G2_s2_pos/judge.json",
+        "sha256": "1ee8b2d7eff47d9f3691b1f2530485cba6d7015046ebc7b63798d8b9ea6f7be3",
+        "source": "pendulum_task/holdout/runs/G2_s2_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G2_s2_pos/trajectory.csv",
+        "sha256": "b42fe07fe12c1a05937127da4e7260f9d4770431cbd9da5bdbc512609cdf22a5",
+        "source": "pendulum_task/holdout/runs/G2_s2_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G2",
+      "state": "s2_neg",
+      "source_dir": "pendulum_task/holdout/runs/G2_s2_neg",
+      "source_run_sha256": "d27747b881923099ba97c03515646dcce549de9d5c5738ffabacbd76b6705549",
+      "run_id": "pendulum:HO_G2:a1:g2_finite_horizon_riccati_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "bf0688ef0501bb50b1fd11c69472fcec99e421f11b68064546a5ddcc68544ec4",
+        "controller_sha256": "6f5eb59c07e32c75e445fb0edf01528eec1bc1b78068164cc348c24dd1c0a101"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G2_s2_neg/judge.json",
+        "sha256": "1ee8b2d7eff47d9f3691b1f2530485cba6d7015046ebc7b63798d8b9ea6f7be3",
+        "source": "pendulum_task/holdout/runs/G2_s2_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G2_s2_neg/trajectory.csv",
+        "sha256": "a0309d4018a800134a591f81d92f1d66e673027f7359e09ee33cb854268d4bbe",
+        "source": "pendulum_task/holdout/runs/G2_s2_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G2",
+      "state": "s3_pos",
+      "source_dir": "pendulum_task/holdout/runs/G2_s3_pos",
+      "source_run_sha256": "17e51e774d6fce391eb30a53a5d93e431d8695a75e670b7176a985687807c49a",
+      "run_id": "pendulum:HO_G2:a1:g2_finite_horizon_riccati_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "bf0688ef0501bb50b1fd11c69472fcec99e421f11b68064546a5ddcc68544ec4",
+        "controller_sha256": "6f5eb59c07e32c75e445fb0edf01528eec1bc1b78068164cc348c24dd1c0a101"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G2_s3_pos/judge.json",
+        "sha256": "a753f4e2e66007308b7e101249bbda4d327b75fa7f4c61841ae22d59eae24bb5",
+        "source": "pendulum_task/holdout/runs/G2_s3_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G2_s3_pos/trajectory.csv",
+        "sha256": "846fd173e4aedb3983b121fb81046d9472997caf06320c51cbdc26918c66d5fd",
+        "source": "pendulum_task/holdout/runs/G2_s3_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G2",
+      "state": "s3_neg",
+      "source_dir": "pendulum_task/holdout/runs/G2_s3_neg",
+      "source_run_sha256": "adf717852f7c59e61221f0367afdb8693fbaa1aa5e6a575ffc76436ba77b9ae1",
+      "run_id": "pendulum:HO_G2:a1:g2_finite_horizon_riccati_mpc_v2",
+      "loaded_candidate": {
+        "model_sha256": "bf0688ef0501bb50b1fd11c69472fcec99e421f11b68064546a5ddcc68544ec4",
+        "controller_sha256": "6f5eb59c07e32c75e445fb0edf01528eec1bc1b78068164cc348c24dd1c0a101"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G2_s3_neg/judge.json",
+        "sha256": "a753f4e2e66007308b7e101249bbda4d327b75fa7f4c61841ae22d59eae24bb5",
+        "source": "pendulum_task/holdout/runs/G2_s3_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G2_s3_neg/trajectory.csv",
+        "sha256": "0b1d7f41f2b739b8940ac9d231f1566c00a5b0e67354196003adca5f0db24fad",
+        "source": "pendulum_task/holdout/runs/G2_s3_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G3",
+      "state": "s1_pos",
+      "source_dir": "pendulum_task/holdout/runs/G3_s1_pos",
+      "source_run_sha256": "c1d0fadfb7e4f3ee64f8af7fc302da43cc5b63c5ad91e4e469c625a379ea0704",
+      "run_id": "pendulum:HO_G3:a1:cartpole_mpc",
+      "loaded_candidate": {
+        "model_sha256": "7aac7a4ef7764f8090e9a1a0e4f8996176bac688d847062739774f59e6edcf2d",
+        "controller_sha256": "f1da1d51ccb5ac7f6b5f1373f99411d03f1dc6735763f7fc6596c42ac9bd1eca"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G3_s1_pos/judge.json",
+        "sha256": "0f565fa4422d05520f12faf97934f57a8c405368b073ea0e61e851407db29be0",
+        "source": "pendulum_task/holdout/runs/G3_s1_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G3_s1_pos/trajectory.csv",
+        "sha256": "f4baeab755d548bfd3485f6e97bbf0cb72eabb1268c08edd00e7235045976109",
+        "source": "pendulum_task/holdout/runs/G3_s1_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G3",
+      "state": "s1_neg",
+      "source_dir": "pendulum_task/holdout/runs/G3_s1_neg",
+      "source_run_sha256": "a7d6a59cbaf81ccfedff3a26f677d0d8dd4679da9e228012f62776c4b97648a2",
+      "run_id": "pendulum:HO_G3:a1:cartpole_mpc",
+      "loaded_candidate": {
+        "model_sha256": "7aac7a4ef7764f8090e9a1a0e4f8996176bac688d847062739774f59e6edcf2d",
+        "controller_sha256": "f1da1d51ccb5ac7f6b5f1373f99411d03f1dc6735763f7fc6596c42ac9bd1eca"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G3_s1_neg/judge.json",
+        "sha256": "0f565fa4422d05520f12faf97934f57a8c405368b073ea0e61e851407db29be0",
+        "source": "pendulum_task/holdout/runs/G3_s1_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G3_s1_neg/trajectory.csv",
+        "sha256": "8533ca6dbb0c5d3221b3174f21ebc83cdefee6381f1074f985d05cbaae0fdcdb",
+        "source": "pendulum_task/holdout/runs/G3_s1_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G3",
+      "state": "s2_pos",
+      "source_dir": "pendulum_task/holdout/runs/G3_s2_pos",
+      "source_run_sha256": "497bda99ed6be511be98e3da8fbc0335019007192fa682c5d070da6b8b3d41b2",
+      "run_id": "pendulum:HO_G3:a1:cartpole_mpc",
+      "loaded_candidate": {
+        "model_sha256": "7aac7a4ef7764f8090e9a1a0e4f8996176bac688d847062739774f59e6edcf2d",
+        "controller_sha256": "f1da1d51ccb5ac7f6b5f1373f99411d03f1dc6735763f7fc6596c42ac9bd1eca"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G3_s2_pos/judge.json",
+        "sha256": "baf16735b925ac30a687d41c13cfd7e02a9edae22998e4e2840901c0a4b6a51e",
+        "source": "pendulum_task/holdout/runs/G3_s2_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G3_s2_pos/trajectory.csv",
+        "sha256": "fb8c3c05a90880dc5de08871e9db92aad2b9c25875ffb12ec4c877afcb0fd90b",
+        "source": "pendulum_task/holdout/runs/G3_s2_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G3",
+      "state": "s2_neg",
+      "source_dir": "pendulum_task/holdout/runs/G3_s2_neg",
+      "source_run_sha256": "c1866b0b55906cf6234b5684bd3c739529d718d03583ec8ebea2ebdda5f20f64",
+      "run_id": "pendulum:HO_G3:a1:cartpole_mpc",
+      "loaded_candidate": {
+        "model_sha256": "7aac7a4ef7764f8090e9a1a0e4f8996176bac688d847062739774f59e6edcf2d",
+        "controller_sha256": "f1da1d51ccb5ac7f6b5f1373f99411d03f1dc6735763f7fc6596c42ac9bd1eca"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G3_s2_neg/judge.json",
+        "sha256": "baf16735b925ac30a687d41c13cfd7e02a9edae22998e4e2840901c0a4b6a51e",
+        "source": "pendulum_task/holdout/runs/G3_s2_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G3_s2_neg/trajectory.csv",
+        "sha256": "be02cf3e35b3b07b95bb3f556f88ff6c46ffb47962c7a758b4f265cdb76868a0",
+        "source": "pendulum_task/holdout/runs/G3_s2_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G3",
+      "state": "s3_pos",
+      "source_dir": "pendulum_task/holdout/runs/G3_s3_pos",
+      "source_run_sha256": "b464e68a8744570a46ef013797a087f573ee3be804556094bdc7ef694e2fb612",
+      "run_id": "pendulum:HO_G3:a1:cartpole_mpc",
+      "loaded_candidate": {
+        "model_sha256": "7aac7a4ef7764f8090e9a1a0e4f8996176bac688d847062739774f59e6edcf2d",
+        "controller_sha256": "f1da1d51ccb5ac7f6b5f1373f99411d03f1dc6735763f7fc6596c42ac9bd1eca"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G3_s3_pos/judge.json",
+        "sha256": "75a8cd5bd51a9b4f9aafb50e730b7be039a6306b31207d0a8a61063636d209fe",
+        "source": "pendulum_task/holdout/runs/G3_s3_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G3_s3_pos/trajectory.csv",
+        "sha256": "d4cf486335cb5d8d128cc0ef244f77fdedb46c5af44dc4be4e2e9710c44b22c3",
+        "source": "pendulum_task/holdout/runs/G3_s3_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G3",
+      "state": "s3_neg",
+      "source_dir": "pendulum_task/holdout/runs/G3_s3_neg",
+      "source_run_sha256": "3b79c83fef8488868a344a16b850969904e7079ec18e88431e5f4c88d000c4f7",
+      "run_id": "pendulum:HO_G3:a1:cartpole_mpc",
+      "loaded_candidate": {
+        "model_sha256": "7aac7a4ef7764f8090e9a1a0e4f8996176bac688d847062739774f59e6edcf2d",
+        "controller_sha256": "f1da1d51ccb5ac7f6b5f1373f99411d03f1dc6735763f7fc6596c42ac9bd1eca"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G3_s3_neg/judge.json",
+        "sha256": "75a8cd5bd51a9b4f9aafb50e730b7be039a6306b31207d0a8a61063636d209fe",
+        "source": "pendulum_task/holdout/runs/G3_s3_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G3_s3_neg/trajectory.csv",
+        "sha256": "6c0eda0579719f143a610da44beab507936e5294bebd9ce290de13d073db46de",
+        "source": "pendulum_task/holdout/runs/G3_s3_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G4",
+      "state": "s1_pos",
+      "source_dir": "pendulum_task/holdout/runs/G4_s1_pos",
+      "source_run_sha256": "25630a32e38f43d59933f811c0730d987f57fd92537b5942d00b06cc1f477c65",
+      "run_id": "pendulum:HO_G4:a1:g4_cartpole_finite_horizon_box_mpc",
+      "loaded_candidate": {
+        "model_sha256": "c9d4240693a4b29e9d85029056d3a092c136815152c963b1c5d86e8d227e2b65",
+        "controller_sha256": "0e11be88704d2ae3fc85c0fd5d8b16d73c3b61925e1ef917541cc9e738f9cbd0"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G4_s1_pos/judge.json",
+        "sha256": "db375af199bdbd1f90e340330115f842b0c78978f31d55580f3b53e518c04874",
+        "source": "pendulum_task/holdout/runs/G4_s1_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G4_s1_pos/trajectory.csv",
+        "sha256": "029b5542a3b64c83dc33f8a90d33d16830ab31f136c953310f4ff9236a70a4c1",
+        "source": "pendulum_task/holdout/runs/G4_s1_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G4",
+      "state": "s1_neg",
+      "source_dir": "pendulum_task/holdout/runs/G4_s1_neg",
+      "source_run_sha256": "c84998cd1600659ba77d27af0f88dc336496d385583a555ef841d06044e14849",
+      "run_id": "pendulum:HO_G4:a1:g4_cartpole_finite_horizon_box_mpc",
+      "loaded_candidate": {
+        "model_sha256": "c9d4240693a4b29e9d85029056d3a092c136815152c963b1c5d86e8d227e2b65",
+        "controller_sha256": "0e11be88704d2ae3fc85c0fd5d8b16d73c3b61925e1ef917541cc9e738f9cbd0"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G4_s1_neg/judge.json",
+        "sha256": "db375af199bdbd1f90e340330115f842b0c78978f31d55580f3b53e518c04874",
+        "source": "pendulum_task/holdout/runs/G4_s1_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G4_s1_neg/trajectory.csv",
+        "sha256": "99d02ea8b8d5bc58c066bd1083ad1faf88c59e967eb25f807b5345e67f015f23",
+        "source": "pendulum_task/holdout/runs/G4_s1_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G4",
+      "state": "s2_pos",
+      "source_dir": "pendulum_task/holdout/runs/G4_s2_pos",
+      "source_run_sha256": "cbdfdf6344b7d113be7a052789319debbf0ccad9fbe15701ab30db11a99b95a4",
+      "run_id": "pendulum:HO_G4:a1:g4_cartpole_finite_horizon_box_mpc",
+      "loaded_candidate": {
+        "model_sha256": "c9d4240693a4b29e9d85029056d3a092c136815152c963b1c5d86e8d227e2b65",
+        "controller_sha256": "0e11be88704d2ae3fc85c0fd5d8b16d73c3b61925e1ef917541cc9e738f9cbd0"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G4_s2_pos/judge.json",
+        "sha256": "bfb779df6586d71f08255e29550e0400c843210d72f058232221286be69cd6c3",
+        "source": "pendulum_task/holdout/runs/G4_s2_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G4_s2_pos/trajectory.csv",
+        "sha256": "14266abb8f0f3e14217424224754fbb76aa9117ccd015a2f4e02772ee5ee3ab9",
+        "source": "pendulum_task/holdout/runs/G4_s2_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G4",
+      "state": "s2_neg",
+      "source_dir": "pendulum_task/holdout/runs/G4_s2_neg",
+      "source_run_sha256": "61a8e0f43273c310423165a62e62d1e4e2454d810b3e17e2620050bfc201bb29",
+      "run_id": "pendulum:HO_G4:a1:g4_cartpole_finite_horizon_box_mpc",
+      "loaded_candidate": {
+        "model_sha256": "c9d4240693a4b29e9d85029056d3a092c136815152c963b1c5d86e8d227e2b65",
+        "controller_sha256": "0e11be88704d2ae3fc85c0fd5d8b16d73c3b61925e1ef917541cc9e738f9cbd0"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G4_s2_neg/judge.json",
+        "sha256": "bfb779df6586d71f08255e29550e0400c843210d72f058232221286be69cd6c3",
+        "source": "pendulum_task/holdout/runs/G4_s2_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G4_s2_neg/trajectory.csv",
+        "sha256": "d1450c25445bca5773b4134fb2f08d9eb15eabe8f2e9e2dc024baa8a03846412",
+        "source": "pendulum_task/holdout/runs/G4_s2_neg/trajectory.csv"
+      }
+    },
+    {
+      "group": "G4",
+      "state": "s3_pos",
+      "source_dir": "pendulum_task/holdout/runs/G4_s3_pos",
+      "source_run_sha256": "4bafa6373cf19c29997462ae771cd91191381be99baafbcac9d99668ce05395d",
+      "run_id": "pendulum:HO_G4:a1:g4_cartpole_finite_horizon_box_mpc",
+      "loaded_candidate": {
+        "model_sha256": "c9d4240693a4b29e9d85029056d3a092c136815152c963b1c5d86e8d227e2b65",
+        "controller_sha256": "0e11be88704d2ae3fc85c0fd5d8b16d73c3b61925e1ef917541cc9e738f9cbd0"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G4_s3_pos/judge.json",
+        "sha256": "271a268a20faf7cdc274ac83321791178625a1d87bacc6edff4fcfc57d06d545",
+        "source": "pendulum_task/holdout/runs/G4_s3_pos/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G4_s3_pos/trajectory.csv",
+        "sha256": "2f68152249c6ddd76e03f7ca1bec862ea6ec83a6c807b0f30ccf40f4cfb811a4",
+        "source": "pendulum_task/holdout/runs/G4_s3_pos/trajectory.csv"
+      }
+    },
+    {
+      "group": "G4",
+      "state": "s3_neg",
+      "source_dir": "pendulum_task/holdout/runs/G4_s3_neg",
+      "source_run_sha256": "94819125d849f5904a1d26605a9111ed3dc10911f2d3a16a1fcb1109cce88f9e",
+      "run_id": "pendulum:HO_G4:a1:g4_cartpole_finite_horizon_box_mpc",
+      "loaded_candidate": {
+        "model_sha256": "c9d4240693a4b29e9d85029056d3a092c136815152c963b1c5d86e8d227e2b65",
+        "controller_sha256": "0e11be88704d2ae3fc85c0fd5d8b16d73c3b61925e1ef917541cc9e738f9cbd0"
+      },
+      "A": "pass",
+      "B": "pass",
+      "joint": true,
+      "online_evidence_steps": 250,
+      "violation_steps": 0,
+      "judge.json": {
+        "file": "holdout/runs/G4_s3_neg/judge.json",
+        "sha256": "271a268a20faf7cdc274ac83321791178625a1d87bacc6edff4fcfc57d06d545",
+        "source": "pendulum_task/holdout/runs/G4_s3_neg/judge.json"
+      },
+      "trajectory.csv": {
+        "file": "holdout/runs/G4_s3_neg/trajectory.csv",
+        "sha256": "73f6ff48c302e696e16b8c9e69aca1ee042721360164c51b7ff9ea4cfa0ccbaa",
+        "source": "pendulum_task/holdout/runs/G4_s3_neg/trajectory.csv"
+      }
+    }
+  ]
+}

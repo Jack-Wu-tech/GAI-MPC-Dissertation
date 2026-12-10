@@ -1,0 +1,7 @@
+{
+  "schema_version": "three-layer-receipt/1",
+  "model_id": "single_cart_pole_euler_v1",
+  "controller_id": "cart_pole_mpc_shooting_v1",
+  "files": ["model_candidate.py", "controller_candidate.py", "design.json"],
+  "notes": "Finite-horizon MPC (N=20) using explicit-Euler cart-pole prediction, quadratic stage+terminal cost with strong angle weighting, |u|<=10 N constraint, and online Adam gradient shooting seeded by a discrete LQR offline derivation. Sensitivity probe scales all cost weights by ctx.probe.cost_scale and reports before/after costs and first action in info.sensitivity_probe. No runtime tests were executed for this generation."
+}

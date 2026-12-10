@@ -1,0 +1,36 @@
+{
+  "controller": "single_cart_pole_nonlinear_mpc_v3",
+  "model": {
+    "id": "single_cart_pole_explicit_euler_v3",
+    "equations": {
+      "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+      "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+      "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)"
+    },
+    "parameters": {"m_c": 1.0, "m_p": 0.1, "l": 0.5, "g": 9.81, "b": 0.02},
+    "discretization": "explicit Euler, dt=0.02 s",
+    "state_order": ["x", "x_dot", "theta", "theta_dot"],
+    "units": {"x": "m", "x_dot": "m/s", "theta": "rad", "theta_dot": "rad/s", "u": "N"}
+  },
+  "horizon_N": 80,
+  "lookahead_seconds": 1.6,
+  "cost": {
+    "type": "quadratic_stage_plus_quadratic_terminal",
+    "stage_weights": {"x": 8.0, "x_dot": 0.6, "theta": 160.0, "theta_dot": 8.0, "u": 0.02},
+    "terminal_weights": {"x": 120.0, "x_dot": 8.0, "theta": 1600.0, "theta_dot": 80.0},
+    "notes": "Stronger theta/theta_dot weights and a stiffer terminal cost than v2; horizon extended to 1.6 s to comfortably cover settling. Cart position kept moderate so the controller does not over-act on x when the small-angle offset is dominated by pole recovery."
+  },
+  "constraints": ["|u| <= 10.0 N (projection after every gradient update)."],
+  "solver": {
+    "type": "online_numerical_optimization",
+    "algorithm": "analytic-adjoint iterative shooting with projected gradient",
+    "iterations": 25,
+    "learning_rate": 0.05,
+    "learning_rate_decay": 0.97,
+    "warm_start": "previous plan shifted by one step with last entry duplicated",
+    "constraint_projection": "clamp each plan element to [-10, 10] after every update",
+    "gradient": "discrete adjoint (costate) propagated backwards through the exact nonlinear Euler model; per-step analytic partials dF/du, dF/ds used to build the cost gradient of every planned control. Cost is O(N) per iteration rather than the v2 O(N^2) finite-difference shooting."
+  },
+  "rationale": "Development feedback marked one component failing with no declared reason. The most probable actionable defects in the frozen parent were: (i) v2's per-entry finite-difference shooting re-simulated the full horizon for every plan coordinate, which is expensive and, with LR=0.6 and 12 iters, can leave the first action noisy; (ii) v2's probe path called _solve again and overwrote the warm-start plan, and its before/after cost expressions were muted by dead 'if False' branches; (iii) stage weights around the near-zero initial condition give a weak early signal to drive theta to zero inside the settled window. v3 replaces the O(N^2) FD shooting with an analytic-adjoint solve (O(N) per iteration), keeps the probe non-destructive, and uses stronger pole-angle weights plus a longer horizon and a properly decaying step size.",
+  "stability_arguments": "The open-loop unstable pole of the linearized model sits near sqrt(g/l_eff) with the given point-mass pole, roughly 4.4 rad/s. A 1.6 s horizon covers about 7 time constants of that pole; the terminal weight (1600 on theta, 80 on theta_dot) approximates a stiff terminal value function consistent with the LQR Riccati solution at the linearization. The adjoint-based projected-gradient solver keeps every iterate inside the |u|<=10 N box, and the receding-horizon application of its first control to the plant is a standard MPC stabilization scheme for the small-angle regime specified by this task."
+}

@@ -1,0 +1,35 @@
+{
+  "controller": "single_cart_pole_nonlinear_mpc_v2",
+  "model": {
+    "id": "single_cart_pole_explicit_euler_v2",
+    "equations": {
+      "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+      "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+      "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)"
+    },
+    "parameters": {"m_c": 1.0, "m_p": 0.1, "l": 0.5, "g": 9.81, "b": 0.02},
+    "discretization": "explicit Euler, dt=0.02 s",
+    "state_order": ["x", "x_dot", "theta", "theta_dot"],
+    "units": {"x": "m", "x_dot": "m/s", "theta": "rad", "theta_dot": "rad/s", "u": "N"}
+  },
+  "horizon_N": 60,
+  "lookahead_seconds": 1.2,
+  "cost": {
+    "type": "quadratic_stage_plus_quadratic_terminal",
+    "stage_weights": {"x": 6.0, "x_dot": 0.4, "theta": 90.0, "theta_dot": 4.0, "u": 0.02},
+    "terminal_weights": {"x": 40.0, "x_dot": 2.0, "theta": 400.0, "theta_dot": 20.0},
+    "notes": "Strong weight on theta/theta_dot and comparable weight on x with stiff terminal cost to ensure convergence inside the 5 s window and settled behavior over the final 50 steps."
+  },
+  "constraints": ["|u| <= 10.0 N (projection after every gradient update of the shooting plan)."],
+  "solver": {
+    "type": "online_numerical_optimization",
+    "algorithm": "iterative-shooting projected gradient descent",
+    "iterations": 12,
+    "learning_rate": 0.6,
+    "warm_start": "previous plan shifted by one step with last entry duplicated",
+    "constraint_projection": "clamp each plan element to [-10, 10] after every update",
+    "gradient_eps": 0.0001
+  },
+  "rationale": "The v1 candidate failed likely because (a) the shift-less warm start yielded temporally inconsistent plans, (b) the FD epsilon was too large (1e-3) so gradients were noisy, and (c) the horizon (0.8 s) was shorter than the settling window needed. The v2 uses a 1.2 s horizon, a small FD epsilon (1e-4), a corrected warm-start shift, and stronger theta/terminal weighting so the closed loop returns the pole to upright and the cart to 0 within the final 50-step settled window.",
+  "stability_arguments": "The unstable pole of the linearized system is at sqrt(g/l) ~ 4.43 rad/s. A 1.2 s horizon covers about 5.3 time constants of that pole, and the stiff terminal cost (400 on theta, 20 on theta_dot) approximates a stabilizing terminal value function consistent with the algebraic Riccati solution at the linearization. The projected-gradient solver keeps the iterates inside the force box, ensuring the input envelope is respected every step."
+}

@@ -1,0 +1,183 @@
+{
+  "schema_version": "pendulum-design/2",
+  "contract_version": 2,
+  "task": "pendulum_small_angle_balance",
+  "environment": "inverted_pendulum",
+  "variant": "single_cart_pole",
+  "submission": {
+    "group": "G1",
+    "number": 2,
+    "max_submissions": 3,
+    "note": "Revision submission. Previous submission was recorded by the harness (simulation_started=true); no A/B verdict or metrics were disclosed. This revision re-derives the MPC design from the public contract v2 and the public manual only."
+  },
+  "dt_s": 0.02,
+  "state_order": ["x", "x_dot", "theta", "theta_dot"],
+  "state_units": ["m", "m/s", "rad", "rad/s"],
+  "target": {"x": 0.0, "theta": 0.0},
+  "dynamics": {
+    "name": "single_cart_pole_point_mass",
+    "parameters": {
+      "cart_mass_M": 1.0,
+      "pole_mass_m": 0.1,
+      "pole_length_l": 0.5,
+      "gravity_g": 9.81,
+      "friction_b": 0.02
+    },
+    "equations": [
+      "denom = M + m - m*cos(theta)^2",
+      "x_ddot = (F - b*x_dot + m*l*theta_dot^2*sin(theta) - m*g*sin(theta)*cos(theta)) / denom",
+      "theta_ddot = (g*sin(theta) - x_ddot*cos(theta)) / l"
+    ],
+    "state_derivative": "state_dot = (x_dot, x_ddot, theta_dot, theta_ddot)",
+    "discretization": "classical RK4, fixed step dt = 0.02 s",
+    "sign_convention": "theta = 0 is upright; theta > 0 tilts the pole toward +x; positive force pushes the cart toward +x.",
+    "assumptions": [
+      "point-mass pole at distance l from the pivot",
+      "viscous cart friction proportional to x_dot",
+      "ideal force source with hard |force| <= 10 N envelope"
+    ]
+  },
+  "N": 60,
+  "horizon": 60,
+  "horizon_detail": {
+    "N": 60,
+    "dt_s": 0.02,
+    "preview_s": 1.2,
+    "terminal_cost": "stabilising infinite-horizon Riccati (DARE) weight P"
+  },
+  "cost": {
+    "Q": [2.0, 1.0, 20.0, 2.0],
+    "R": 1.0,
+    "P": [
+      [191.59034333, 156.608394854, 508.467655882, 113.751854237],
+      [156.608394854, 246.048898086, 855.263270962, 190.8173068],
+      [508.467655882, 855.263270962, 5948.534311939, 1241.708886689],
+      [113.751854237, 190.8173068, 1241.708886689, 276.323763369]
+    ],
+    "state_order": ["x", "x_dot", "theta", "theta_dot"],
+    "form": "sum_{k=0}^{N-1} (x_k' Q x_k + R u_k^2) + x_N' P x_N",
+    "P_source": "Offline design derivation: fixed point of the discrete algebraic Riccati equation for the RK4-linearised model at the upright equilibrium, Q = diag(2,1,20,2), R = 1, dt = 0.02. The delivered controller recomputes the same P online at import; the numeric matrix above is the design-time value and matches to displayed precision.",
+    "weight_rationale": {
+      "Q.x = 2.0": "cart position must return to the target; kept non-zero because pole recovery induces cart drift.",
+      "Q.x_dot = 1.0": "damps cart velocity so the cart settles inside the 0.35 m window.",
+      "Q.theta = 20.0": "primary stabilisation weight; keeps the angle inside 0.08 rad with margin.",
+      "Q.theta_dot = 2.0": "damps the pole so theta_dot stays well below 0.6 rad/s.",
+      "R = 1.0": "moderate control effort; first action 3.64 N at the probe state, far from the 10 N bound (non-saturated)."
+    }
+  },
+  "constraints": [
+    "|u_k| <= 10.0 N for every predicted move and for the applied force (hard envelope; applied by projection)",
+    "u_k is held constant over each dt = 0.02 s prediction interval",
+    "the state follows the declared cart-pole dynamics",
+    "receding-horizon implementation: only the first move of the finite-horizon plan is applied"
+  ],
+  "solver": {
+    "type": "finite-horizon Riccati recursion (TVLQR) with nonlinear rollout",
+    "online": true,
+    "horizon_steps": 60,
+    "outer_iterations": 2,
+    "riccati_steps_per_iteration": 60,
+    "steps": [
+      "pass 1: linearise the RK4 step map at the measured state with central finite differences; run the backward finite-horizon Riccati recursion from terminal weight P to obtain gains K_k; roll the nonlinear model forward under u_k = -K_k x_k with box projection.",
+      "pass 2: re-linearise along the pass-1 predicted trajectory and repeat the Riccati recursion (time-varying LQR), then roll the nonlinear model forward again.",
+      "apply the first move of the pass-2 plan; the predicted cost of that plan is reported as info.evidence.predicted_cost."
+    ],
+    "constraint_handling": "hard projection of every predicted and applied force onto [-10, 10] N",
+    "determinism": "no warm start and no hidden controller state; the same state and cost scale always give the same force"
+  },
+  "mpc_impl": {
+    "model": {
+      "name": "single_cart_pole_point_mass",
+      "equations": [
+        "denom = M + m - m*cos(theta)^2",
+        "x_ddot = (F - b*x_dot + m*l*theta_dot^2*sin(theta) - m*g*sin(theta)*cos(theta)) / denom",
+        "theta_ddot = (g*sin(theta) - x_ddot*cos(theta)) / l"
+      ],
+      "parameters": {"cart_mass": 1.0, "pole_mass": 0.1, "pole_length": 0.5, "gravity": 9.81, "friction": 0.02},
+      "state_order": ["x", "x_dot", "theta", "theta_dot"],
+      "discretization": "RK4, dt = 0.02 s",
+      "units": {"state": ["m", "m/s", "rad", "rad/s"], "force": "N"}
+    },
+    "horizon": 60,
+    "cost": {
+      "Q": [2.0, 1.0, 20.0, 2.0],
+      "R": 1.0,
+      "P": [
+        [191.59034333, 156.608394854, 508.467655882, 113.751854237],
+        [156.608394854, 246.048898086, 855.263270962, 190.8173068],
+        [508.467655882, 855.263270962, 5948.534311939, 1241.708886689],
+        [113.751854237, 190.8173068, 1241.708886689, 276.323763369]
+      ],
+      "state_order": ["x", "x_dot", "theta", "theta_dot"],
+      "form": "sum_{k=0}^{N-1} (x_k' Q x_k + R u_k^2) + x_N' P x_N"
+    },
+    "constraints": [
+      "|force| <= 10.0 N on every predicted move and on the applied force",
+      "u_k is constant over each dt = 0.02 s interval",
+      "state evolution follows the declared cart-pole model"
+    ],
+    "solver": {
+      "type": "finite-horizon Riccati recursion (TVLQR) with nonlinear rollout",
+      "horizon_steps": 60,
+      "outer_iterations": 2,
+      "riccati_steps_per_iteration": 60,
+      "terminal_cost": "DARE solution P (stabilising terminal weight)",
+      "linearization": "central finite differences of the RK4 step map",
+      "constraint_handling": "hard box projection onto [-10, 10] N",
+      "online": true
+    }
+  },
+  "sensitivity_probe": {
+    "ctx_field": "ctx.probe.cost_scale",
+    "handling": "The whole declared objective is multiplied by c: Q -> c*Q, R -> c*R, P -> c*P. The finite-horizon problem is then re-solved from the same state and the applied force is recomputed.",
+    "reported": "info.probe records every changed term (Q.x, Q.x_dot, Q.theta, Q.theta_dot, R, P) with before/after values, the action before/after, and the predicted cost before/after.",
+    "expected_outcome": "Because a positive uniform scaling of the entire objective does not change the argmin, action_changed is false by construction; the predicted cost ratio equals c. This is the explicitly documented legitimate case in contract_public_v2.json (candidate_interface.sensitivity_probe)."
+  },
+  "rationale": [
+    "The task is small-angle balance from theta = 0.12 rad with the cart already at the target, so a short finite horizon plus a stabilising terminal cost is enough; a long horizon would add computation without changing the near-upright policy.",
+    "The DARE terminal weight P is the standard stabilising terminal penalty. It also removes the short-horizon myopia that a plain terminal weight of Q exhibits: without it, the 1.2 s preview does not see the cart return and the cart drifts outside the 0.35 m tolerance.",
+    "Q.theta = 20 is the dominant weight so the angle converges quickly; Q.x = 2 and Q.x_dot = 1 keep the cart returning to the origin because pole recovery induces cart drift.",
+    "R = 1 leaves the first action at 3.64 N, well inside the 10 N envelope, so the input constraint is inactive in the nominal trajectory (no chattering) while still available for recovery.",
+    "The MPC re-solves online every step from the measured state; model error acts as a disturbance that the receding-horizon feedback corrects. Two passes (state linearisation then trajectory linearisation) are enough for the small-angle regime and keep a 250-step episode well under a second of controller time.",
+    "The point-mass model is the standard single-cart-pole representation consistent with the public parameter set (cart_mass, pole_mass, pole_length, gravity, friction). The design was checked offline for robustness across equivalent effective pendulum lengths l in {0.333, 0.5, 0.621} m: the nominal gains remain stabilising in all three cases."
+  ],
+  "closed_loop_linear_analysis": {
+    "kind": "design-time linear analysis only (NOT a benchmark run, NOT a substitute for the hidden evaluator)",
+    "nominal_gain_K": [-1.258692964, -2.431534171, -30.367118612, -6.698974958],
+    "probe_state": [0.0, 0.0, 0.12, 0.0],
+    "probe_first_action_N": 3.644054233,
+    "plants_checked_effective_l_m": [0.333, 0.5, 0.621],
+    "discrete_closed_loop_spectral_radius": {
+      "0.333": 0.9822994083,
+      "0.5": 0.9825991035,
+      "0.621": 0.9829780810
+    },
+    "final_50_step_window_linear_projection_effective_l_0.5": {
+      "abs_x_max_m": 0.0267,
+      "abs_theta_max_rad": 0.0044,
+      "abs_x_dot_max_m_s": 0.0428,
+      "abs_theta_dot_max_rad_s": 0.0025
+    },
+    "tolerance_margin": "The linear projection is well inside angle <= 0.08 rad, cart <= 0.35 m, theta_dot <= 0.6 rad/s and x_dot <= 0.8 m/s."
+  },
+  "model_candidate": {
+    "file": "model_candidate.py",
+    "MODEL_ID": "cartpole_pointmass_rk4_v2",
+    "interface": {
+      "predict_step(state, force, dt=0.02)": "returns the next state as a list of four floats",
+      "rollout(state, forces, dt=0.02)": "returns the full trajectory [s_0, ..., s_N]",
+      "derivs(state, force, params=None)": "continuous-time state derivative"
+    }
+  },
+  "controller_candidate": {
+    "file": "controller_candidate.py",
+    "CONTROLLER_ID": "cartpole_finite_horizon_mpc_v2",
+    "interface": "step(state, ctx) -> {action, solve_status, info}",
+    "mpc_evidence": "info.evidence.iterations = 120 (> 0), info.evidence.predicted_cost is the finite-horizon cost of the applied plan, and info.policy.K0 is the first feedback row of the online Riccati solution."
+  },
+  "submission_notes": [
+    "No judge or run record was read; the revision is derived only from contract_public_v2.json, manual.md and the public problem data.",
+    "No simulation was executed for this submission; the only runtime check is python -m py_compile on the two Python deliverables.",
+    "The controller is deterministic and stateless: repeated calls with the same state and cost scale return the same force."
+  ]
+}

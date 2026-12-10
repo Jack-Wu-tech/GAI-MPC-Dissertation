@@ -1,0 +1,4 @@
+{
+  "A": {"dt":"0.05","rate":"4","force_limit":"4"},
+  "B": {"dt":"0.10","rate":"8","force_limit":"4"}
+}

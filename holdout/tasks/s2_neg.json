@@ -1,0 +1,41 @@
+{
+  "name": "small_angle_balance",
+  "environment": "inverted_pendulum",
+  "variant": "single_cart_pole",
+  "dt": 0.02,
+  "horizon_steps": 250,
+  "description": "Stabilize a cart-pole from a small initial pole angle with the cart already near the target.",
+  "difficulty": "basic",
+  "tags": [
+    "stabilization",
+    "upright",
+    "small_signal"
+  ],
+  "expected_behavior": "The pole should return near upright with low oscillation and no need for rail-limit reasoning.",
+  "plant": {
+    "cart_mass": 1.0,
+    "pole_mass": 0.1,
+    "pole_length": 0.5,
+    "gravity": 9.81,
+    "friction": 0.02
+  },
+  "start": {
+    "x": 0.0,
+    "x_dot": 0.0,
+    "theta": -0.1,
+    "theta_dot": 0.0
+  },
+  "target": {
+    "x": 0.0,
+    "theta": 0.0
+  },
+  "success_criteria": {
+    "angle_final_error_max": 0.08,
+    "cart_final_error_max": 0.35,
+    "theta_dot_final_abs_max": 0.6,
+    "x_dot_final_abs_max": 0.8,
+    "divergence_angle_abs_max": 1.2,
+    "settle_window_fraction": 0.2,
+    "require_settled": true
+  }
+}

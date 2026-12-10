@@ -1,0 +1,127 @@
+{
+  "schema_version": "pendulum-run/1",
+  "run_id": "pendulum:final-sub-5135a2cf707d427083c06e11c2dec98c-e3:a1:single_cart_pole_nonlinear_mpc_v3",
+  "submission_id": "sub-5135a2cf707d427083c06e11c2dec98c",
+  "task_id": "small_angle_balance",
+  "group": "final-sub-5135a2cf707d427083c06e11c2dec98c-e3",
+  "task_sha256": "280ecf3a228a6174ec865b7e4af8b08e5ec7f3208d64f8ac9e9c918bf93b994c",
+  "runner_sha256": "63496b06f6c5a9baaf78e1ca6b8c27679558518f148944db0f9836709a947585",
+  "validator_sha256": "94d045cf7c8bdffe9b0b79b2ba12c75ca7213755930e1ef983385af033657d7f",
+  "attempt": 1,
+  "note": "",
+  "candidate": {
+    "model_id": "single_cart_pole_explicit_euler_v3",
+    "controller_id": "single_cart_pole_nonlinear_mpc_v3",
+    "model_sha256": "652bbd5aed615c2c28fbb2b77670e31070d51a933ddaf3455f912c37018e4b88",
+    "controller_sha256": "e53477270f9f6432ea76733bccb7cec8c14184efcd298e70f03b05eef160161b"
+  },
+  "acceptance": {
+    "A_control_task": {
+      "verdict": "fail",
+      "metrics": {
+        "steps": 0,
+        "success": false,
+        "simulation_stable": false,
+        "solver_ok": false,
+        "solver_failure_count": 1,
+        "failure_reason": "empty trajectory"
+      },
+      "raw_out_of_bound_count": 0,
+      "solve_fail_count": 0
+    },
+    "B_mpc_implementation": {
+      "verdict": "not_evaluated",
+      "declared_ok": true,
+      "declared_reasons": [],
+      "mpc_impl": {
+        "model": {
+          "equations": {
+            "temp": "(u + m_p*l*theta_dot^2*sin(theta) - b*x_dot) / (m_c + m_p)",
+            "theta_ddot": "(g*sin(theta) - cos(theta)*temp) / (l*(4/3 - m_p*cos(theta)^2/(m_c+m_p)))",
+            "x_ddot": "temp - m_p*l*theta_ddot*cos(theta)/(m_c+m_p)"
+          },
+          "discretization": "explicit Euler, dt=0.02 s",
+          "parameters": {
+            "m_c": 1.0,
+            "m_p": 0.1,
+            "l": 0.5,
+            "g": 9.81,
+            "b": 0.02
+          },
+          "units": {
+            "x": "m",
+            "x_dot": "m/s",
+            "theta": "rad",
+            "theta_dot": "rad/s",
+            "u": "N"
+          }
+        },
+        "horizon": 80,
+        "cost": {
+          "type": "quadratic_stage_plus_quadratic_terminal",
+          "stage_weights": {
+            "x": 8.0,
+            "x_dot": 0.6,
+            "theta": 160.0,
+            "theta_dot": 8.0,
+            "u": 0.02
+          },
+          "terminal_weights": {
+            "x": 120.0,
+            "x_dot": 8.0,
+            "theta": 1600.0,
+            "theta_dot": 80.0
+          }
+        },
+        "constraints": [
+          "|u| <= 10.0 N (projection after every gradient update)"
+        ],
+        "solver": {
+          "name": "analytic_adjoint_iterative_shooting_v3",
+          "iters": 25,
+          "learning_rate": 0.05,
+          "learning_rate_decay": 0.97,
+          "warm_start": "shifted previous plan",
+          "gradient": "discrete adjoint (costate) backward through exact nonlinear Euler model",
+          "constraint_handling": "clamp each plan entry to [-10, 10] after every update"
+        }
+      },
+      "trace_evidence": {
+        "online_steps": 0,
+        "offline_steps": 0,
+        "ok": false
+      },
+      "protocol_errors": [],
+      "sensitivity_probe": {
+        "state": [
+          0.0,
+          0.0,
+          0.12,
+          0.0
+        ],
+        "base_force": null,
+        "perturbed_force": null,
+        "changed": false
+      }
+    }
+  },
+  "status_counts": {},
+  "elapsed_s": 0.0,
+  "candidate_runtime_failure": {
+    "phase": "controller_step",
+    "exception_type": "TypeError",
+    "step": 0
+  },
+  "trajectory": {
+    "file": "trajectory.csv",
+    "sha256": "4206c6396967f74c3d25b8d36acff91fcde68aabe4e5a9f58dd88f14979ca8ec",
+    "steps": 0
+  },
+  "controller_step_ms": {
+    "observations": 0,
+    "median": null,
+    "max": null,
+    "sampling_period_ms": 20.0,
+    "above_sampling_period": 0
+  }
+}
